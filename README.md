@@ -40,6 +40,9 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
+- 2026-12-01: Event-Handler in GameLogic fuer Heilung, Ausruesten, Entfernen, Kaufen, Verkaufen und Fliehen in eigene Funktionen ausgelagert. README haelt ausserdem fest, dass Hexen wegen ihrer Aehnlichkeit mit dem Helden nicht als Gegner vorgesehen sind.
+
+
 - 2026-11-15: Kauf-, Verkaufs- und Heilungsbehandlung in eigene GameViewModel-Handler ausgelagert. Treffertexte teilen sich einen Timer; der Mitteltext nutzt einen eigenen Timer. Die gemeinsame Timerfunktion nimmt eine Callback-Loeschaktion entgegen.
 
 - 2026-11-08: Gemeinsame Logik fuer Angriffs-, Flucht- und Speicheraktionen sowie Game-Over- und Log-Scroll-Effekte ausgelagert. Inventarmengen, Gesamtangriff und Gesamtverteidigung werden fuer Hoch- und Querformat gemeinsam berechnet.
@@ -130,7 +133,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 ## Aktuelle Features
 
 - Drei lokale Speicherplaetze mit Laden, Ueberschreibabfrage und Anzeige von Name, Level, Siegen und Speicherdatum; gespeichert werden Spieler samt Inventar und Ausruestung, Gegner, Quests, Kampflog und Tageszeit.
-- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen zusaetzlich Geister und Skelette erscheinen.
+- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen zusaetzlich Geister und Skelette erscheinen. Hexen sind bewusst nicht enthalten, da ihr Aussehen dem Helden zu aehnlich ist.
 - Vier Zaubertraenke mit jeweils fuenf Angriffen Wirkung; aktive Wirkungen werden mit dem Player gespeichert.
 - Siege werden pro besiegtem Gegner gezaehlt und mit dem Spielstand gespeichert.
 - Linke Wolke/linker Stern oeffnet Quests, rechte Wolke/rechter Stern das Inventar; Sonne und Mond dienen zum Fliehen.
