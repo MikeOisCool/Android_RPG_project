@@ -325,22 +325,25 @@ class GameViewModel : ViewModel() {
         event: GameEvent.BuyItem
     ) {
         val price = buyPrice(event.item, _player.value.level)
+        val result = applyEvent(event)
 
-        if (isPotionStackFull(event.item, _player.value.inventory)) {
+        if (result.status == "FULL_POTION_STACK") {
             addLog("🎒 ${event.item.name} ist schon voll")
-        } else if (isUniqueItemAlreadyInInventory(
-                item = event.item,
-                inventory = _player.value.inventory
-            )
+        }
+
+        if (result.status == "ALREADY_IN_INVENTORY"
         ) {
             addLog("🎒 ${event.item.name} ist schon im Inventar")
-        } else if (_player.value.gold < price) {
+        }
+        if (result.status == "NOT_ENOUGH_GOLD") {
             addLog("💰 Nicht genug Gold für ${event.item.name}!")
-        } else {
-            applyEvent(event)
+        }
+
+        if (result.status == null) {
             addLog(buyItemLog(event.item, price))
         }
     }
+
 
     private fun canStartAttack(): Boolean {
         return !_attackInProgress.value && !_player.value.isDead && _enemy.value.hp > 0
@@ -744,8 +747,11 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    private fun applyEvent(event: GameEvent) {
-        _player.value = handleEvent(_player.value, event)
+    private fun applyEvent(event: GameEvent): EventResult {
+
+        val results = handleEvent(_player.value, event)
+        _player.value = results.player
+        return results
     }
 
     fun resetGame() {

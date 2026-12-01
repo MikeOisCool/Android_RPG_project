@@ -285,6 +285,9 @@ Lernprojekt in aktiver Entwicklung
 
 ### Letzte Aenderungen
 
+- 2026-12-01: Kaufpruefungen geben aus GameLogic ein EventResult mit Player und Status zurueck; GameViewModel uebersetzt die Statuscodes fuer vollen Traenkestapel, bereits vorhandene Items und zu wenig Gold in Logtexte. Tests pruefen Status, Logtexte und den Vorrang eines vollen Stapels bei fehlendem Gold. Unit-Tests erfolgreich.
+
+
 - 2026-10-30: Tag-Nacht-Zyklus auf 120 Sekunden verkuerzt (50 Sekunden Tag, 10 Sekunden Abenddaemmerung, 50 Sekunden Nacht, 10 Sekunden Morgendaemmerung). Der Mond wird nachts vor den Sternen gezeichnet. Die Textausrichtung von GameButtonHoch ist pro Button einstellbar; Gespeicherter Fortschritt nutzt zentrierten Text. Die erste Wolf-Quest verlangt jetzt 6 Woelfe, Folgestufen verdoppeln das Ziel weiterhin.
 
 - 2026-10-30: Lokale Spielstaende mit drei Speicherplaetzen vorbereitet: Spieler samt Inventar und Ausruestung, Gegner, Quests, Kampflog und Tageszeit werden als JSON mit Speicherdatum gesichert und wiederhergestellt. Speicher- und Ladeansichten zeigen leere oder belegte Plaetze; belegte Plaetze werden erst nach Bestaetigung ueberschrieben. Speicheraktionen sind in Hoch- und Querformat angebunden. Laufende Heilungs-, Belohnungs- und Kampftext-Jobs werden beim Laden und Zuruecksetzen abgebrochen. Offen bleiben die Anzeige von Schreibfehlern, die Zurueck-Sperre waehrend des Speicherns, der Geraetetest und der Highscore.

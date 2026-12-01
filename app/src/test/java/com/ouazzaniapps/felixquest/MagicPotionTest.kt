@@ -51,7 +51,7 @@ class MagicPotionTest {
             GameEvent.UseMagicPotion(ItemNamen.KRIT_TRANK)
         )
 
-        assertEquals(player, updated)
+        assertEquals(player, updated.player)
     }
 
     @Test
@@ -66,7 +66,7 @@ class MagicPotionTest {
             GameEvent.UseMagicPotion(ItemNamen.KRIT_TRANK)
         )
 
-        assertEquals(player, updated)
+        assertEquals(player, updated.player)
     }
 
     private fun usePotion(potion: Item): Player {
@@ -75,7 +75,7 @@ class MagicPotionTest {
         return handleEvent(
             player,
             GameEvent.UseMagicPotion(potion.name)
-        )
+        ).player
     }
 
     private fun assertPotionConsumed(updated: Player, potion: Item) {

@@ -9,81 +9,83 @@ import com.ouazzaniapps.felixquest.item.isUniqueItemAlreadyInInventory
 
 fun handleEvent(
     player: Player, event: GameEvent
-): Player {
+): EventResult {
 
     return when (event) {
 
         is GameEvent.TakeDamage -> {
-
-            val newHp = (player.hp - event.amount).coerceAtLeast(0)
-            val goldCost = if (player.gold >= 5) 5 else 0
-
-            player.copy(
-                hp = newHp, gold = player.gold - goldCost, isDead = newHp <= 0
-            )
+            EventResult(player = handleTakeDamage(player, amount = event.amount))
         }
 
         is GameEvent.AddGold -> {
 
-            player.copy(
-                gold = player.gold + event.amount
+            EventResult(
+                player = player.copy(
+                    gold = player.gold + event.amount
+                )
             )
         }
 
         is GameEvent.Heal -> {
 
             if (player.gold < event.amount) {
-                player
+                EventResult(player = player)
             } else {
                 val newHp = (player.hp + event.amount).coerceAtMost(player.maxHp)
 
-                player.copy(
+                EventResult(
+                    player = player.copy(
 
-                    hp = newHp, gold = player.gold - event.amount
+                        hp = newHp, gold = player.gold - event.amount
+                    )
                 )
             }
         }
 
         is GameEvent.UsePotion -> {
-            usePotionByName(player, ItemNamen.HEILTRANK)
+            EventResult(player = usePotionByName(player, ItemNamen.HEILTRANK))
         }
 
         is GameEvent.UseBigPotion -> {
-            usePotionByName(player, ItemNamen.GROSSER_HEILTRANK)
+            EventResult(player = usePotionByName(player, ItemNamen.GROSSER_HEILTRANK))
         }
 
         is GameEvent.EquipWeapon -> {
-            if (player.isDead) return player
+            if (player.isDead) return EventResult(player = player)
             val hasWeapon = player.inventory.items.contains(event.weapon)
             if (hasWeapon) {
-                player.copy(
-                    equippedWeapon = event.weapon
+                EventResult(
+                    player = player.copy(
+                        equippedWeapon = event.weapon
+                    )
                 )
             } else {
-                player
+                EventResult(player = player)
             }
         }
 
         is GameEvent.EquipArmor -> {
-            if (player.isDead) return player
+            if (player.isDead) return EventResult(player = player)
             val hasArmor = player.inventory.items.contains(event.armor)
             if (hasArmor) {
-                player.copy(
-                    equippedArmor = event.armor
+                EventResult(
+                    player = player.copy(
+                        equippedArmor = event.armor
+                    )
                 )
             } else {
-                player
+                EventResult(player = player)
             }
         }
 
         is GameEvent.UnequipWeapon -> {
-            if (player.isDead) return player
-            player.copy(equippedWeapon = null)
+            if (player.isDead) return EventResult(player = player)
+            EventResult(player = player.copy(equippedWeapon = null))
         }
 
         is GameEvent.UnequipArmor -> {
-            if (player.isDead) return player
-            player.copy(equippedArmor = null)
+            if (player.isDead) return EventResult(player = player)
+            EventResult(player = player.copy(equippedArmor = null))
         }
 
         is GameEvent.RemoveInventoryItem -> {
@@ -92,19 +94,19 @@ fun handleEvent(
                 val newItems = player.inventory.items.filter { item ->
                     item.name != event.item.name
                 }
-                player.copy(
-                    equippedWeapon = player.equippedWeapon?.takeIf { weapon ->
-                        weapon.name != event.item.name
-                    },
-                    equippedArmor = player.equippedArmor?.takeIf { armor ->
-                        armor.name != event.item.name
-                    },
-                    inventory = player.inventory.copy(
-                        items = newItems
+                EventResult(
+                    player = player.copy(
+                        equippedWeapon = player.equippedWeapon?.takeIf { weapon ->
+                            weapon.name != event.item.name
+                        }, equippedArmor = player.equippedArmor?.takeIf { armor ->
+                            armor.name != event.item.name
+                        }, inventory = player.inventory.copy(
+                            items = newItems
+                        )
                     )
                 )
             } else {
-                player
+                EventResult(player = player)
             }
         }
 
@@ -113,16 +115,15 @@ fun handleEvent(
             val itemInventory = player.inventory.items.find { item ->
                 item.name == event.item.name
             }
-            if (player.gold < price) {
-                player
-            } else if (isPotionStackFull(event.item, player.inventory)) {
-                player
+            if (isPotionStackFull(event.item, player.inventory)) {
+                EventResult(player = player, status = "FULL_POTION_STACK")
             } else if (isUniqueItemAlreadyInInventory(
-                    item = event.item,
-                    inventory = player.inventory
+                    item = event.item, inventory = player.inventory
                 )
             ) {
-                player
+                EventResult(player = player, status = "ALREADY_IN_INVENTORY")
+            } else if (player.gold < price) {
+                EventResult(player = player, status = "NOT_ENOUGH_GOLD")
             } else {
 
                 val newItems = when (event.item.type) {
@@ -154,9 +155,11 @@ fun handleEvent(
                         player.inventory.items + event.item
                     }
                 }
-                player.copy(
-                    inventory = player.inventory.copy(items = newItems),
-                    gold = player.gold - price
+                EventResult(
+                    player = player.copy(
+                        inventory = player.inventory.copy(items = newItems),
+                        gold = player.gold - price
+                    )
                 )
             }
         }
@@ -165,7 +168,7 @@ fun handleEvent(
         is GameEvent.SellItem -> {
             val itemToSell = player.inventory.items.find { it.name == event.item.name }
             if (itemToSell == null || itemToSell.amount <= 0) {
-                player
+                EventResult(player = player)
             } else {
                 val newItems = player.inventory.items.map { item ->
                     if (item.name == event.item.name) {
@@ -174,11 +177,12 @@ fun handleEvent(
                         item
                     }
                 }.filter { item -> item.amount > 0 }
-                player.copy(
-                    inventory = player.inventory.copy(
-                        items = newItems
-                    ),
-                    gold = player.gold + sellPrice(event.item, player.level)
+                EventResult(
+                    player.copy(
+                        inventory = player.inventory.copy(
+                            items = newItems
+                        ), gold = player.gold + sellPrice(event.item, player.level)
+                    )
                 )
             }
 
@@ -187,53 +191,68 @@ fun handleEvent(
         is GameEvent.Flee -> {
 
             if (canFlee(player.level, player.gold)) {
-                player.copy(
-                    gold = player.gold - fleeCost(player.level)
+                EventResult(
+                    player.copy(
+                        gold = player.gold - fleeCost(player.level)
+                    )
                 )
             } else {
-                player
+                EventResult(player = player)
             }
         }
 
         is GameEvent.AttackEnemy -> {
-            player
+            EventResult(player = player)
         }
-
 
         is GameEvent.GainXp -> {
-            var remainingXp = player.xp + event.amount
-            var newLevel = player.level
-            var newMaxHp = player.maxHp
-            var newXpToNextLevel = player.xpToNextLevel
-
-            while (remainingXp >= newXpToNextLevel) {
-                remainingXp -= newXpToNextLevel
-                newLevel++
-                newMaxHp += 10
-                newXpToNextLevel = newLevel * 100
-            }
-            val hpNachXp = if (newLevel > player.level) {
-                newMaxHp
-            } else {
-                player.hp
-            }
-
-            player.copy(
-                level = newLevel,
-                maxHp = newMaxHp,
-                hp = hpNachXp,
-                xp = remainingXp,
-                xpToNextLevel = newXpToNextLevel
-            )
+            EventResult(player = handleGainXp(player = player, amount = event.amount))
         }
+
         is GameEvent.StartQuest -> {
-            player
+            EventResult(player = player)
         }
 
         is GameEvent.UseMagicPotion -> {
-            useMagicPotionByName(player, event.itemName)
+            EventResult(player = useMagicPotionByName(player, event.itemName))
         }
     }
+}
+
+private fun handleTakeDamage(player: Player, amount: Int): Player {
+    val newHp = (player.hp - amount).coerceAtLeast(0)
+    val goldCost = if (player.gold >= 5) 5 else 0
+
+    return player.copy(
+        hp = newHp, gold = player.gold - goldCost, isDead = newHp <= 0
+    )
+}
+
+private fun handleGainXp(player: Player, amount: Int): Player {
+    var remainingXp = player.xp + amount
+    var newLevel = player.level
+    var newMaxHp = player.maxHp
+    var newXpToNextLevel = player.xpToNextLevel
+
+    while (remainingXp >= newXpToNextLevel) {
+        remainingXp -= newXpToNextLevel
+        newLevel++
+        newMaxHp += 10
+        newXpToNextLevel = newLevel * 100
+    }
+    val hpNachXp = if (newLevel > player.level) {
+        newMaxHp
+    } else {
+        player.hp
+    }
+
+    return player.copy(
+        level = newLevel,
+        maxHp = newMaxHp,
+        hp = hpNachXp,
+        xp = remainingXp,
+        xpToNextLevel = newXpToNextLevel
+    )
 }
 
 private fun fleeCost(playerLevel: Int): Int {
@@ -302,8 +321,7 @@ fun damageEnemy(
     return EnemyDamageResult(
         enemy = enemy.copy(
             hp = (enemy.hp - finalDamage).coerceAtLeast(0)
-        ),
-        damage = finalDamage
+        ), damage = finalDamage
     )
 }
 
@@ -337,29 +355,23 @@ fun createScaledEnemy(
 }
 
 private fun activatePotionEffect(
-    player: Player,
-    itemName: String
+    player: Player, itemName: String
 ): Player {
     return when (itemName) {
-        ItemNamen.KRIT_TRANK ->
-            player.copy(guaranteedCritsRemaining = 5)
+        ItemNamen.KRIT_TRANK -> player.copy(guaranteedCritsRemaining = 5)
 
-        ItemNamen.KRIT_SCHUTZTRANK ->
-            player.copy(critProtectionRemaining = 5)
+        ItemNamen.KRIT_SCHUTZTRANK -> player.copy(critProtectionRemaining = 5)
 
-        ItemNamen.AUSWEICHTRANK ->
-            player.copy(guaranteedDodgesRemaining = 5)
+        ItemNamen.AUSWEICHTRANK -> player.copy(guaranteedDodgesRemaining = 5)
 
-        ItemNamen.TREFFSICHERHEITSTRANK ->
-            player.copy(unavoidableAttacksRemaining = 5)
+        ItemNamen.TREFFSICHERHEITSTRANK -> player.copy(unavoidableAttacksRemaining = 5)
 
         else -> player
     }
 }
 
 private fun useMagicPotionByName(
-    player: Player,
-    itemName: String
+    player: Player, itemName: String
 ): Player {
     if (player.isDead) return player
 

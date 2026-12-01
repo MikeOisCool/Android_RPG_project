@@ -10,6 +10,54 @@ import org.junit.Assert.assertFalse
 class GameViewModelTest {
 
     @Test
+    fun fullHealPotionNoGold() {
+        val viewModel = GameViewModel()
+
+        repeat(5) {
+            viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion))
+        }
+        repeat(3) {
+            viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion.copy(itemPrice = 0)))
+        }
+        viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion))
+
+        val resultMessage = viewModel.log.value.last()
+
+        assertEquals("🎒 ${GameItems.healPotion.name} ist schon voll", resultMessage)
+        assertEquals(0, viewModel.player.value.gold)
+
+    }
+
+    @Test
+    fun buyItemWithOutEnoughGold() {
+        val viewModel = GameViewModel()
+
+        repeat(6) {
+            viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion))
+        }
+        val results = viewModel.log.value.last()
+
+        assertEquals(0, viewModel.player.value.gold)
+        assertEquals("💰 Nicht genug Gold für ${GameItems.healPotion.name}!", results)
+
+    }
+
+    @Test
+    fun stackFullPotion() {
+        val viewModel = GameViewModel()
+
+        repeat(8) {
+            viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion.copy(itemPrice = 0)))
+        }
+        viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion))
+
+        val lastLog = viewModel.log.value.last()
+
+        assertTrue(lastLog.contains("voll"))
+
+    }
+
+    @Test
     fun buyUniqueItemAlreadyInInventoryWritesLog() {
         val viewModel = GameViewModel()
 

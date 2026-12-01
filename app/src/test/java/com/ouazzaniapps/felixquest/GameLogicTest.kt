@@ -24,12 +24,31 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.BuyItem(GameItems.healPotion))
+        val updatedPlayer = handleEvent(player, GameEvent.BuyItem(GameItems.healPotion)).player
 
         val potion = updatedPlayer.inventory.items.single()
 
         assertEquals(2, potion.amount)
         assertEquals(ItemNamen.HEILTRANK, potion.name)
+    }
+
+    @Test
+    fun notEnoughGold() {
+        val player = testPlayer(
+            inventory = Inventory(items = listOf(GameItems.healPotion)),
+            gold = 0
+        )
+        var updatedPlayer = player
+        repeat(12) {
+            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
+        }
+        val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
+        val potion = updatedPlayer.inventory.items.single()
+        assertEquals(1, potion.amount)
+        assertEquals(0, updatedPlayer.gold)
+        assertEquals( "NOT_ENOUGH_GOLD",result.status)
+        assertEquals(updatedPlayer, result.player)
+
     }
 
     @Test
@@ -40,10 +59,14 @@ class GameLogicTest {
         )
         var updatedPlayer = player
         for (x in 1..12) {
-            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
+            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
         }
+        val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(10, potion.amount)
+        assertEquals(110, result.player.gold)
+        assertEquals( "FULL_POTION_STACK",result.status)
+        assertEquals(updatedPlayer, result.player)
 
     }
 
@@ -67,9 +90,9 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healPotion)),
             gold = 200
         )
-        val updatedPlayer = handleEvent(player, GameEvent.SellItem(GameItems.healPotion))
+        val eventResult = handleEvent(player, GameEvent.SellItem(GameItems.healPotion))
 
-        assertEquals(205, updatedPlayer.gold)
+        assertEquals(205, eventResult.player.gold)
     }
 
     @Test
@@ -80,10 +103,15 @@ class GameLogicTest {
         )
         var updatedPlayer = player
         repeat(12) {
-            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
+            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
         }
+        val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(1, potion.amount)
+        assertEquals(0, updatedPlayer.gold)
+        assertEquals( "NOT_ENOUGH_GOLD",result.status)
+        assertEquals(updatedPlayer, result.player)
+
     }
 
     @Test
@@ -93,10 +121,10 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UsePotion)
+        val eventResult = handleEvent(player, GameEvent.UsePotion)
 
-        assertEquals(70, updatedPlayer.hp)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        assertEquals(70, eventResult.player.hp)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
@@ -106,10 +134,10 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healBigPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion)
+        val eventResult = handleEvent(player, GameEvent.UseBigPotion)
 
-        assertEquals(70, updatedPlayer.hp)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        assertEquals(70, eventResult.player.hp)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
@@ -121,19 +149,19 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healBigPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion)
+        val eventResult = handleEvent(player, GameEvent.UseBigPotion)
 
-        assertEquals(84, updatedPlayer.hp)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        assertEquals(84, eventResult.player.hp)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
     fun equipWeaponOnlyWorksWhenWeaponIsInInventory() {
         val player = testPlayer(inventory = Inventory(items = emptyList()))
 
-        val updatedPlayer = handleEvent(player, GameEvent.EquipWeapon(GameItems.woodWeapon))
+        val eventResult = handleEvent(player, GameEvent.EquipWeapon(GameItems.woodWeapon))
 
-        assertNull(updatedPlayer.equippedWeapon)
+        assertNull(eventResult.player.equippedWeapon)
     }
 
     @Test
@@ -166,14 +194,16 @@ class GameLogicTest {
             inventory = Inventory(items = emptyList()),
             gold = 100
         )
-        var updatedPlayer = handleEvent(player, GameEvent.BuyItem(GameItems.woodWeapon))
-        updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.woodWeapon))
-        updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.woodWeapon))
+        var result = handleEvent(player, GameEvent.BuyItem(GameItems.woodWeapon))
+        result = handleEvent(result.player, GameEvent.BuyItem(GameItems.woodWeapon))
+        result = handleEvent(result.player, GameEvent.BuyItem(GameItems.woodWeapon))
 
-        val weapon = updatedPlayer.inventory.items.single()
+        val weapon = result.player.inventory.items.single()
 
         assertEquals(ItemNamen.HOLZSCHWERT, weapon.name)
         assertEquals(1, weapon.amount)
+        assertEquals("ALREADY_IN_INVENTORY", result.status)
+        assertEquals(90, result.player.gold)
     }
 
     @Test
@@ -183,13 +213,13 @@ class GameLogicTest {
             equippedWeapon = GameItems.woodWeapon
         )
 
-        val updatedPlayer = handleEvent(
+        val eventResult = handleEvent(
             player,
             GameEvent.RemoveInventoryItem(GameItems.woodWeapon)
         )
 
-        assertNull(updatedPlayer.equippedWeapon)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        assertNull(eventResult.player.equippedWeapon)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
@@ -197,9 +227,9 @@ class GameLogicTest {
         val player = testPlayer(
             inventory = Inventory(items = listOf(GameItems.woodWeapon)),
         )
-        val updatedPlayer = handleEvent(player, GameEvent.SellItem(GameItems.woodWeapon))
-        assertEquals(55, updatedPlayer.gold)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        val eventResult = handleEvent(player, GameEvent.SellItem(GameItems.woodWeapon))
+        assertEquals(55, eventResult.player.gold)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
@@ -209,14 +239,14 @@ class GameLogicTest {
             equippedWeapon = GameItems.woodWeapon
         )
 
-        val updatedPlayer = handleEvent(
+        val eventResult = handleEvent(
             player,
             GameEvent.UnequipWeapon
         )
 
         assertNotNull(player.equippedWeapon)
-        assertNull(updatedPlayer.equippedWeapon)
-        assertEquals(listOf(GameItems.woodWeapon), updatedPlayer.inventory.items)
+        assertNull(eventResult.player.equippedWeapon)
+        assertEquals(listOf(GameItems.woodWeapon), eventResult.player.inventory.items)
     }
 
     @Test
@@ -226,14 +256,14 @@ class GameLogicTest {
             equippedArmor = GameItems.simpleArmor
         )
 
-        val updatedPlayer = handleEvent(
+        val eventResult = handleEvent(
             player,
             GameEvent.UnequipArmor
         )
 
         assertNotNull(player.equippedArmor)
-        assertNull(updatedPlayer.equippedArmor)
-        assertEquals(listOf(GameItems.simpleArmor), updatedPlayer.inventory.items)
+        assertNull(eventResult.player.equippedArmor)
+        assertEquals(listOf(GameItems.simpleArmor), eventResult.player.inventory.items)
     }
 
     @Test
@@ -243,13 +273,13 @@ class GameLogicTest {
             equippedArmor = GameItems.simpleArmor
         )
 
-        val updatedPlayer = handleEvent(
+        val eventResult = handleEvent(
             player,
             GameEvent.RemoveInventoryItem(GameItems.simpleArmor)
         )
 
-        assertNull(updatedPlayer.equippedArmor)
-        assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
+        assertNull(eventResult.player.equippedArmor)
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test
@@ -311,7 +341,7 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.woodWeapon))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.EquipWeapon(GameItems.woodWeapon))
+        val updatedPlayer = handleEvent(player, GameEvent.EquipWeapon(GameItems.woodWeapon)).player
 
         assertEquals(player, updatedPlayer)
     }
@@ -325,7 +355,7 @@ class GameLogicTest {
             equippedWeapon = GameItems.woodWeapon
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UnequipWeapon)
+        val updatedPlayer = handleEvent(player, GameEvent.UnequipWeapon).player
 
         assertEquals(player, updatedPlayer)
     }
@@ -338,7 +368,7 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.ironArmor))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.EquipArmor(GameItems.ironArmor))
+        val updatedPlayer = handleEvent(player, GameEvent.EquipArmor(GameItems.ironArmor)).player
 
         assertEquals(player, updatedPlayer)
     }
@@ -352,7 +382,7 @@ class GameLogicTest {
             equippedArmor = GameItems.ironArmor
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UnequipArmor)
+        val updatedPlayer = handleEvent(player, GameEvent.UnequipArmor).player
 
         assertEquals(player, updatedPlayer)
     }
@@ -363,9 +393,9 @@ class GameLogicTest {
             gold = 0
         )
         val goldVorher = player.gold
-        val updatedPlayer = handleEvent(player, GameEvent.Flee)
+        val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertTrue(updatedPlayer.gold == goldVorher)
+        assertTrue(eventResult.player.gold == goldVorher)
     }
 
     @Test
@@ -374,10 +404,10 @@ class GameLogicTest {
             gold = 100
         )
         val goldVorher = player.gold
-        val updatedPlayer = handleEvent(player, GameEvent.Flee)
+        val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertTrue(updatedPlayer.gold < goldVorher)
-        assertEquals(80, updatedPlayer.gold)
+        assertTrue(eventResult.player.gold < goldVorher)
+        assertEquals(80, eventResult.player.gold)
     }
 
     @Test
@@ -386,9 +416,9 @@ class GameLogicTest {
             gold = 100,
             level = 3
         )
-        val updatedPlayer = handleEvent(player, GameEvent.Flee)
+        val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertEquals(60, updatedPlayer.gold)
+        assertEquals(60, eventResult.player.gold)
     }
 
     @Test
@@ -398,9 +428,9 @@ class GameLogicTest {
             level = 1
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.Flee)
+        val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertEquals(0, updatedPlayer.gold)
+        assertEquals(0, eventResult.player.gold)
     }
 
     private fun testPlayer(
