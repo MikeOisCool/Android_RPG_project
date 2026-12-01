@@ -93,7 +93,7 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UsePotion())
+        val updatedPlayer = handleEvent(player, GameEvent.UsePotion)
 
         assertEquals(70, updatedPlayer.hp)
         assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
@@ -106,7 +106,7 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healBigPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion())
+        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion)
 
         assertEquals(70, updatedPlayer.hp)
         assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
@@ -121,7 +121,7 @@ class GameLogicTest {
             inventory = Inventory(items = listOf(GameItems.healBigPotion))
         )
 
-        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion())
+        val updatedPlayer = handleEvent(player, GameEvent.UseBigPotion)
 
         assertEquals(84, updatedPlayer.hp)
         assertEquals(emptyList<Item>(), updatedPlayer.inventory.items)
