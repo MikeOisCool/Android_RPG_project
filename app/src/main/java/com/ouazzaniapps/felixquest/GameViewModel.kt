@@ -215,12 +215,6 @@ class GameViewModel : ViewModel() {
                 handleAttackEnemy()
             }
 
-            is GameEvent.RemoveInventoryItem -> {
-                val item = event.item.name
-                applyEvent(event)
-                addLog("❌ $item entfernt")
-            }
-
             is GameEvent.UnequipArmor -> {
                 val armorName = _player.value.equippedArmor?.name ?: "keine"
                 applyEvent(event)

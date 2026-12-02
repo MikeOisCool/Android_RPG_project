@@ -207,22 +207,6 @@ class GameLogicTest {
     }
 
     @Test
-    fun removeEquippedWeaponAlsoUnequipsIt() {
-        val player = testPlayer(
-            inventory = Inventory(items = listOf(GameItems.woodWeapon)),
-            equippedWeapon = GameItems.woodWeapon
-        )
-
-        val eventResult = handleEvent(
-            player,
-            GameEvent.RemoveInventoryItem(GameItems.woodWeapon)
-        )
-
-        assertNull(eventResult.player.equippedWeapon)
-        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
-    }
-
-    @Test
     fun sellWeaponIncreasesGoldAndRemovesIt() {
         val player = testPlayer(
             inventory = Inventory(items = listOf(GameItems.woodWeapon)),
@@ -264,22 +248,6 @@ class GameLogicTest {
         assertNotNull(player.equippedArmor)
         assertNull(eventResult.player.equippedArmor)
         assertEquals(listOf(GameItems.simpleArmor), eventResult.player.inventory.items)
-    }
-
-    @Test
-    fun removeEquippedArmorAlsoUnequipsIt() {
-        val player = testPlayer(
-            inventory = Inventory(items = listOf(GameItems.simpleArmor)),
-            equippedArmor = GameItems.simpleArmor
-        )
-
-        val eventResult = handleEvent(
-            player,
-            GameEvent.RemoveInventoryItem(GameItems.simpleArmor)
-        )
-
-        assertNull(eventResult.player.equippedArmor)
-        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
     }
 
     @Test

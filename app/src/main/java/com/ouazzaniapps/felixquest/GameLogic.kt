@@ -18,7 +18,7 @@ fun handleEvent(
         }
 
         is GameEvent.AddGold -> {
-            EventResult(player = player.copy( gold = player.gold + event.amount))
+            EventResult(player = player.copy(gold = player.gold + event.amount))
         }
 
         is GameEvent.Heal -> {
@@ -49,10 +49,6 @@ fun handleEvent(
         is GameEvent.UnequipArmor -> {
             if (player.isDead) return EventResult(player = player)
             EventResult(player = player.copy(equippedArmor = null))
-        }
-
-        is GameEvent.RemoveInventoryItem -> {
-            handleRemoveItemFromInventory(player, event)
         }
 
         is GameEvent.BuyItem -> {
@@ -87,18 +83,13 @@ fun handleEvent(
 
 private fun handleHeal(player: Player, event: GameEvent.Heal): EventResult {
 
-    if (player.gold < event.amount) {
-        return EventResult(player = player)
-    } else {
-        val newHp = (player.hp + event.amount).coerceAtMost(player.maxHp)
+    if (player.gold < event.amount) return EventResult(player = player)
 
-        return EventResult(
-            player = player.copy(
+    val newHp = (player.hp + event.amount).coerceAtMost(player.maxHp)
 
-                hp = newHp, gold = player.gold - event.amount
-            )
-        )
-    }
+    return EventResult(
+        player = player.copy(hp = newHp, gold = player.gold - event.amount)
+    )
 }
 
 private fun handleEquipWeapon(player: Player, event: GameEvent.EquipWeapon): EventResult {
@@ -122,30 +113,6 @@ private fun handleEquipArmor(player: Player, event: GameEvent.EquipArmor): Event
         return EventResult(
             player = player.copy(
                 equippedArmor = event.armor
-            )
-        )
-    } else {
-        return EventResult(player = player)
-    }
-}
-
-private fun handleRemoveItemFromInventory(
-    player: Player, event: GameEvent.RemoveInventoryItem
-): EventResult {
-    val hasItem = player.inventory.items.contains(event.item)
-    if (hasItem) {
-        val newItems = player.inventory.items.filter { item ->
-            item.name != event.item.name
-        }
-        return EventResult(
-            player = player.copy(
-                equippedWeapon = player.equippedWeapon?.takeIf { weapon ->
-                weapon.name != event.item.name
-            }, equippedArmor = player.equippedArmor?.takeIf { armor ->
-                armor.name != event.item.name
-            }, inventory = player.inventory.copy(
-                items = newItems
-            )
             )
         )
     } else {
@@ -185,16 +152,7 @@ private fun handleBuyItem(player: Player, event: GameEvent.BuyItem): EventResult
                 }
             }
 
-            ItemType.WEAPON -> {
-                player.inventory.items + event.item
-            }
-
-            ItemType.WEAPONQUEST -> {
-                player.inventory.items + event.item
-            }
-
-
-            ItemType.ARMOR -> {
+            ItemType.WEAPON, ItemType.WEAPONQUEST, ItemType.ARMOR -> {
                 player.inventory.items + event.item
             }
         }

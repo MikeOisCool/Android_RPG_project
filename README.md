@@ -16,6 +16,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 - Der Nutzer moechte Kotlin/Jetpack Compose selbst lernen und Code-Dateien selbst schreiben.
 - Codex soll keine Code-Dateien direkt aendern, ausser der Nutzer bittet ausdruecklich darum.
+- Codex soll Code nur nach einer ausdruecklichen Aenderungsaufforderung selbst aendern. Eine Feststellung wie 'das kann weg' ist keine Bitte, die Aenderung selbst vorzunehmen.
 - Codex darf Code lesen, erklaeren, Hints geben, Alternativen zeigen und Aenderungen pruefen.
 - Die README liegt bei Codex und soll aktuell gehalten werden, besonders mit Datum, wenn wichtige Aenderungen gemacht wurden.
 - Wenn der Nutzer `git` schreibt, bedeutet das normalerweise: Aenderungen pruefen, sagen ob sie zusammenpassen, README bei Bedarf aktualisieren und dem Nutzer die drei Git-Zeilen geben.
@@ -39,6 +40,9 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 - In neuen Chats zuerst diese Arbeitsregeln lesen.
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
+
+- 2026-12-02: Unbenutztes RemoveInventoryItem-Event samt GameLogic- und ViewModel-Verarbeitung sowie den zwei dazugehoerigen Tests entfernt; Waffen und Ruestungen werden ueber den Shop verkauft.
+
 
 - 2026-12-01: Event-Handler in GameLogic fuer Heilung, Ausruesten, Entfernen, Kaufen, Verkaufen und Fliehen in eigene Funktionen ausgelagert. README haelt ausserdem fest, dass Hexen wegen ihrer Aehnlichkeit mit dem Helden nicht als Gegner vorgesehen sind.
 
@@ -154,7 +158,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 - Grosser Heiltrank - nachweisbar seit 2026-06-27, Tests ergaenzt am 2026-07-08
 - Heiltrank-Drops - nachweisbar seit 2026-06-14, DropManager refactored am 2026-06-28
 - Inventar-Screen - seit 2026-06-14, UI refactored am 2026-07-04 und 2026-07-06
-- Items aus Inventar entfernen - hinzugefuegt am 2026-07-06; Waffen und Ruestungen werden inzwischen bevorzugt ueber den Shop verkauft
+- Items aus Inventar entfernen - frueher hinzugefuegt am 2026-07-06, inzwischen entfernt; Waffen und Ruestungen werden ueber den Shop verkauft
 - Waffe und Ruestung ablegen - hinzugefuegt am 2026-07-08
 - Hoch- und Querformat - Game-Screen-Previews/Layout verbessert am 2026-06-28
 - Inventory- und DropManager-Tests - hinzugefuegt am 2026-07-08
