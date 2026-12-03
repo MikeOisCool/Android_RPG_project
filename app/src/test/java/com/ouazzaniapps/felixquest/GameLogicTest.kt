@@ -46,7 +46,7 @@ class GameLogicTest {
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(1, potion.amount)
         assertEquals(0, updatedPlayer.gold)
-        assertEquals( "NOT_ENOUGH_GOLD",result.status)
+        assertEquals( EventStatus.NOT_ENOUGH_GOLD,result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -65,7 +65,7 @@ class GameLogicTest {
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(10, potion.amount)
         assertEquals(110, result.player.gold)
-        assertEquals( "FULL_POTION_STACK",result.status)
+        assertEquals( EventStatus.FULL_POTION_STACK,result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -109,7 +109,7 @@ class GameLogicTest {
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(1, potion.amount)
         assertEquals(0, updatedPlayer.gold)
-        assertEquals( "NOT_ENOUGH_GOLD",result.status)
+        assertEquals( EventStatus.NOT_ENOUGH_GOLD,result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -165,6 +165,30 @@ class GameLogicTest {
     }
 
     @Test
+    fun equippedWeaponCannotBeSold() {
+        val player = testPlayer(
+            inventory = Inventory(items = listOf(GameItems.woodWeapon)),
+            equippedWeapon = GameItems.woodWeapon
+        )
+        val sellWoodWeapon = handleEvent(player, GameEvent.SellItem(GameItems.woodWeapon))
+
+        assertEquals(player, sellWoodWeapon.player)
+        assertEquals(EventStatus.WEAPON_CANNOT_BE_SOLD_IS_EQUIPPED, sellWoodWeapon.status)
+    }
+
+    @Test
+    fun equippedArmorCannotBeSold() {
+        val player = testPlayer(
+            inventory = Inventory(items = listOf(GameItems.simpleArmor)),
+            equippedArmor = GameItems.simpleArmor
+        )
+        val sellArmor = handleEvent(player, GameEvent.SellItem(GameItems.simpleArmor))
+
+        assertEquals(player, sellArmor.player)
+        assertEquals(EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED, sellArmor.status)
+    }
+
+    @Test
     fun hasItemInInventoryReturnsTrueWhenItemExists() {
         val inventory = Inventory(items = listOf(GameItems.woodWeapon))
 
@@ -202,7 +226,7 @@ class GameLogicTest {
 
         assertEquals(ItemNamen.HOLZSCHWERT, weapon.name)
         assertEquals(1, weapon.amount)
-        assertEquals("ALREADY_IN_INVENTORY", result.status)
+        assertEquals(EventStatus.ALREADY_IN_INVENTORY, result.status)
         assertEquals(90, result.player.gold)
     }
 

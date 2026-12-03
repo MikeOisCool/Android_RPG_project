@@ -1,0 +1,10 @@
+package com.ouazzaniapps.felixquest
+
+enum class EventStatus {
+    ITEM_NOT_IN_INVENTORY,
+    WEAPON_CANNOT_BE_SOLD_IS_EQUIPPED,
+    ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED,
+    FULL_POTION_STACK,
+    ALREADY_IN_INVENTORY,
+    NOT_ENOUGH_GOLD
+}

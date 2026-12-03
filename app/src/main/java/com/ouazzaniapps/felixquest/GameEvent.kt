@@ -40,7 +40,7 @@ sealed class GameEvent {
 
 data class EventResult(
     val player: Player,
-    val status: String? = null
+    val status: EventStatus? = null
 )
 
 

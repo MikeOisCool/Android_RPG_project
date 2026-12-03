@@ -185,8 +185,7 @@ class GameViewModel : ViewModel() {
                     addLog("${_player.value.name} rennt davon, vor dem Kampf!")
 
                     val nextEnemy = EnemyFactory.createRandomEnemy(
-                        _player.value.level,
-                        dayPhase = calculateDayPhase(_elapsedSeconds.value)
+                        _player.value.level, dayPhase = calculateDayPhase(_elapsedSeconds.value)
                     )
                     _enemy.value = nextEnemy
 
@@ -300,18 +299,23 @@ class GameViewModel : ViewModel() {
     }
 
     private fun handleSellItem(event: GameEvent.SellItem) {
-        val sellPriceItem = sellPrice(event.item, _player.value.level)
-        val isWeaponOrArmor = isWeaponOrArmor(event.item)
-        val isEquipped = isEquippedItem(event.item, _player.value)
+        val playerGold = _player.value.gold
+        val result = applyEvent(event)
 
-        if (!hasItemInInventory(event.item, _player.value.inventory)) {
-            addLog("🎒 ${event.item.name} ist nicht im Inventar")
-        } else if (isWeaponOrArmor && isEquipped) {
-            addLog(equippedItemSellBlockedLog(event.item))
-        } else {
-
-            applyEvent(event)
-            addLog(sellItemLog(event.item, sellPriceItem))
+        when (result.status) {
+            EventStatus.ITEM_NOT_IN_INVENTORY -> {
+                addLog("❌ ${event.item.name} ist nicht im Inventar")
+            }
+            EventStatus.WEAPON_CANNOT_BE_SOLD_IS_EQUIPPED, EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED -> {
+                addLog(equippedItemSellBlockedLog(event.item))
+            }
+            null -> {
+                val sellPrice = result.player.gold - playerGold
+                addLog(sellItemLog(event.item, sellPrice))
+            }
+            else -> {
+                addLog("Verkauf fehlgeschlagen")
+            }
         }
     }
 
@@ -321,15 +325,14 @@ class GameViewModel : ViewModel() {
         val price = buyPrice(event.item, _player.value.level)
         val result = applyEvent(event)
 
-        if (result.status == "FULL_POTION_STACK") {
+        if (result.status == EventStatus.FULL_POTION_STACK) {
             addLog("🎒 ${event.item.name} ist schon voll")
         }
 
-        if (result.status == "ALREADY_IN_INVENTORY"
-        ) {
+        if (result.status == EventStatus.ALREADY_IN_INVENTORY) {
             addLog("🎒 ${event.item.name} ist schon im Inventar")
         }
-        if (result.status == "NOT_ENOUGH_GOLD") {
+        if (result.status == EventStatus.NOT_ENOUGH_GOLD) {
             addLog("💰 Nicht genug Gold für ${event.item.name}!")
         }
 
@@ -383,10 +386,8 @@ class GameViewModel : ViewModel() {
         val unavoidableAttack = player.unavoidableAttacksRemaining > 0
 
         _player.value = player.copy(
-            guaranteedCritsRemaining =
-                (player.guaranteedCritsRemaining - 1).coerceAtLeast(0),
-            unavoidableAttacksRemaining =
-                (player.unavoidableAttacksRemaining - 1).coerceAtLeast(0)
+            guaranteedCritsRemaining = (player.guaranteedCritsRemaining - 1).coerceAtLeast(0),
+            unavoidableAttacksRemaining = (player.unavoidableAttacksRemaining - 1).coerceAtLeast(0)
         )
 
         val enemyDodged = !unavoidableAttack && chance(enemyDodgeChance)
@@ -394,8 +395,7 @@ class GameViewModel : ViewModel() {
         if (enemyDodged) {
             addLog(
                 dodgeLog(
-                    defenderName = currentEnemy.name,
-                    attackerName = _player.value.name
+                    defenderName = currentEnemy.name, attackerName = _player.value.name
                 )
             )
             _rightBattleText.value = "💨 Dodge"
@@ -409,16 +409,15 @@ class GameViewModel : ViewModel() {
         }
 
         val damagedEnemyResult = playerAttacksEnemy(
-            currentEnemy,
-            guaranteedCrit
+            currentEnemy, guaranteedCrit
         )
         val updatedEnemy = damagedEnemyResult.enemy
 
 
         if (updatedEnemy.hp <= 0) {
             _rightBattleText.value = "${damagedEnemyResult.damage} 💀 Tod"
-            _leftBattleText.value = "Sieg!!!\n \uD83D\uDCB0 +${currentEnemy.goldReward} Gold\n" +
-                    "\uD83D\uDD25 +${currentEnemy.xpReward} XP"
+            _leftBattleText.value =
+                "Sieg!!!\n \uD83D\uDCB0 +${currentEnemy.goldReward} Gold\n" + "\uD83D\uDD25 +${currentEnemy.xpReward} XP"
 
 
             enemyDefeatedJob?.cancel()
@@ -446,10 +445,8 @@ class GameViewModel : ViewModel() {
         val critProtected = player.critProtectionRemaining > 0
 
         _player.value = player.copy(
-            guaranteedDodgesRemaining =
-                (player.guaranteedDodgesRemaining - 1).coerceAtLeast(0),
-            critProtectionRemaining =
-                (player.critProtectionRemaining - 1).coerceAtLeast(0)
+            guaranteedDodgesRemaining = (player.guaranteedDodgesRemaining - 1).coerceAtLeast(0),
+            critProtectionRemaining = (player.critProtectionRemaining - 1).coerceAtLeast(0)
         )
 
         val playerDodged = guaranteedDodge || chance(playerDodgeChance)
@@ -457,8 +454,7 @@ class GameViewModel : ViewModel() {
         if (playerDodged) {
             addLog(
                 dodgeLog(
-                    defenderName = _player.value.name,
-                    attackerName = updatedEnemy.name
+                    defenderName = _player.value.name, attackerName = updatedEnemy.name
                 )
             )
             _leftBattleText.value = "💨 Dodge"
@@ -478,8 +474,7 @@ class GameViewModel : ViewModel() {
         )
 
         val finalEnemyDamage = calculateDamageAfterDefense(
-            incomingDamage = attackEnemyDamageResult.amount,
-            defenderDefense = defense
+            incomingDamage = attackEnemyDamageResult.amount, defenderDefense = defense
         )
 
         val logMessage = damageLog(
@@ -508,14 +503,12 @@ class GameViewModel : ViewModel() {
     }
 
     private fun playerAttacksEnemy(
-        currentEnemy: Enemy,
-        guaranteedCrit: Boolean = false
+        currentEnemy: Enemy, guaranteedCrit: Boolean = false
     ): EnemyDamageResult {
 
         val weaponBonus = _player.value.equippedWeapon?.damage ?: 0
         val playerAttack = calculateAttack(
-            baseAttack = _player.value.attack,
-            weaponBonus = weaponBonus
+            baseAttack = _player.value.attack, weaponBonus = weaponBonus
         )
 
         val playerDamageResult = calculateDamage(
@@ -525,8 +518,7 @@ class GameViewModel : ViewModel() {
         )
 
         val damagedEnemyResult = damageEnemy(
-            enemy = currentEnemy,
-            attackDamage = playerDamageResult.amount
+            enemy = currentEnemy, attackDamage = playerDamageResult.amount
         )
         _enemy.value = damagedEnemyResult.enemy
 
@@ -553,9 +545,7 @@ class GameViewModel : ViewModel() {
     }
 
     private fun clearTextLater(
-        job: Job?,
-        delayMillis: Long = 1000,
-        clearAction: () -> Unit
+        job: Job?, delayMillis: Long = 1000, clearAction: () -> Unit
     ): Job {
         job?.cancel()
         return viewModelScope.launch {
@@ -585,8 +575,7 @@ class GameViewModel : ViewModel() {
     }
 
     private fun updateQuestProgress(
-        enemy: Enemy,
-        questName: Quest
+        enemy: Enemy, questName: Quest
     ): Quest {
         if (_player.value.isDead) return questName
 
@@ -678,8 +667,7 @@ class GameViewModel : ViewModel() {
     private fun spawnNextEnemy() {
         if (_player.value.isDead) return
         val nextEnemy = EnemyFactory.createRandomEnemy(
-            _player.value.level,
-            dayPhase = calculateDayPhase(_elapsedSeconds.value)
+            _player.value.level, dayPhase = calculateDayPhase(_elapsedSeconds.value)
         )
         _enemy.value = nextEnemy
 
@@ -713,9 +701,8 @@ class GameViewModel : ViewModel() {
         }
         _player.value = result.player
 
-        val isEquipment = item.type == ItemType.WEAPON ||
-                item.type == ItemType.WEAPONQUEST ||
-                item.type == ItemType.ARMOR
+        val isEquipment =
+            item.type == ItemType.WEAPON || item.type == ItemType.WEAPONQUEST || item.type == ItemType.ARMOR
 
         if (isEquipment && !hadItemBefore) {
             _centerBattleText.value = "🎁 ${item.name} gefunden!"

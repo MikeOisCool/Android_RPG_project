@@ -126,14 +126,14 @@ private fun handleBuyItem(player: Player, event: GameEvent.BuyItem): EventResult
         item.name == event.item.name
     }
     return if (isPotionStackFull(event.item, player.inventory)) {
-        EventResult(player = player, status = "FULL_POTION_STACK")
+        EventResult(player = player, status = EventStatus.FULL_POTION_STACK)
     } else if (isUniqueItemAlreadyInInventory(
             item = event.item, inventory = player.inventory
         )
     ) {
-        EventResult(player = player, status = "ALREADY_IN_INVENTORY")
+        EventResult(player = player, status = EventStatus.ALREADY_IN_INVENTORY)
     } else if (player.gold < price) {
-        EventResult(player = player, status = "NOT_ENOUGH_GOLD")
+        EventResult(player = player, status = EventStatus.NOT_ENOUGH_GOLD)
     } else {
 
         val newItems = when (event.item.type) {
@@ -164,11 +164,14 @@ private fun handleBuyItem(player: Player, event: GameEvent.BuyItem): EventResult
     }
 }
 
-
 private fun handleSellItem(player: Player, event: GameEvent.SellItem): EventResult {
     val itemToSell = player.inventory.items.find { it.name == event.item.name }
     return if (itemToSell == null || itemToSell.amount <= 0) {
-        EventResult(player = player)
+        EventResult(player = player, status = EventStatus.ITEM_NOT_IN_INVENTORY)
+    } else if (player.equippedWeapon?.name == itemToSell.name ) {
+        EventResult(player = player, status = EventStatus.WEAPON_CANNOT_BE_SOLD_IS_EQUIPPED)
+    } else if (player.equippedArmor?.name == itemToSell.name) {
+        EventResult(player = player, status = EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED)
     } else {
         val newItems = player.inventory.items.map { item ->
             if (item.name == event.item.name) {
@@ -185,7 +188,6 @@ private fun handleSellItem(player: Player, event: GameEvent.SellItem): EventResu
             )
         )
     }
-
 }
 
 private fun handleFlee(player: Player): EventResult {
