@@ -12,11 +12,6 @@ import com.ouazzaniapps.felixquest.item.Inventory
 import com.ouazzaniapps.felixquest.item.Item
 import com.ouazzaniapps.felixquest.item.ItemNamen
 import com.ouazzaniapps.felixquest.item.ItemType
-import com.ouazzaniapps.felixquest.item.hasItemInInventory
-import com.ouazzaniapps.felixquest.item.isEquippedItem
-import com.ouazzaniapps.felixquest.item.isPotionStackFull
-import com.ouazzaniapps.felixquest.item.isUniqueItemAlreadyInInventory
-import com.ouazzaniapps.felixquest.item.isWeaponOrArmor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -322,25 +317,30 @@ class GameViewModel : ViewModel() {
     private fun handleBuyItem(
         event: GameEvent.BuyItem
     ) {
-        val price = buyPrice(event.item, _player.value.level)
+        val playerGold = _player.value.gold
         val result = applyEvent(event)
 
-        if (result.status == EventStatus.FULL_POTION_STACK) {
-            addLog("🎒 ${event.item.name} ist schon voll")
-        }
 
-        if (result.status == EventStatus.ALREADY_IN_INVENTORY) {
-            addLog("🎒 ${event.item.name} ist schon im Inventar")
-        }
-        if (result.status == EventStatus.NOT_ENOUGH_GOLD) {
-            addLog("💰 Nicht genug Gold für ${event.item.name}!")
-        }
+        when (result.status) {
 
-        if (result.status == null) {
-            addLog(buyItemLog(event.item, price))
+            EventStatus.FULL_POTION_STACK -> {
+                addLog("🎒 ${event.item.name} ist schon voll")
+            }
+            EventStatus.ALREADY_IN_INVENTORY -> {
+                addLog("🎒 ${event.item.name} ist schon im Inventar")
+            }
+            EventStatus.NOT_ENOUGH_GOLD -> {
+                addLog("💰 Nicht genug Gold für ${event.item.name}!")
+            }
+            null -> {
+                val price =  playerGold - result.player.gold
+                addLog(buyItemLog(event.item, price))
+            }
+            else -> {
+                addLog("Kauf fehlgeschlagen")
+            }
         }
     }
-
 
     private fun canStartAttack(): Boolean {
         return !_attackInProgress.value && !_player.value.isDead && _enemy.value.hp > 0

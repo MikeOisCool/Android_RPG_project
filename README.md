@@ -41,7 +41,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
-- 2026-12-03: EventResult-Status auf EventStatus-Enum umgestellt; Kauf- und Verkaufsstatus typisiert, und GameLogic verhindert den Verkauf ausgeruesteter Waffen und Ruestungen. GameViewModel verarbeitet Verkaufsstatus und protokolliert den tatsaechlichen Goldzuwachs.
+- 2026-12-03: EventResult-Status auf EventStatus-Enum umgestellt; Kauf- und Verkaufsstatus typisiert. Die GameLogic verhindert den Verkauf ausgeruesteter oder nicht vorhandener Items. Das GameViewModel protokolliert Kauf- und Verkaufspreise anhand der tatsaechlichen Gold-Differenz. Tests fuer Kauf-/Verkaufslogs und Verkaufsblockaden ergaenzt.
 
 - 2026-12-02: Unbenutztes RemoveInventoryItem-Event samt GameLogic- und ViewModel-Verarbeitung sowie den zwei dazugehoerigen Tests entfernt; Waffen und Ruestungen werden ueber den Shop verkauft.
 

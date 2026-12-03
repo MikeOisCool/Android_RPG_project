@@ -43,6 +43,34 @@ class GameViewModelTest {
     }
 
     @Test
+    fun buyPotionUpdatesInventoryGoldAndLog() {
+        val viewModel = GameViewModel()
+
+        repeat(5) {
+            viewModel.onEvent(GameEvent.BuyItem(GameItems.healPotion))
+        }
+        val updatedPlayer = viewModel.player.value
+        val potion = updatedPlayer.inventory.items.single { it.name == GameItems.healPotion.name }
+        assertEquals(7, potion.amount)
+        assertEquals(GameItems.healPotion.name, potion.name)
+        assertEquals(0, updatedPlayer.gold)
+        assertTrue(viewModel.log.value.last().contains("10 Gold"))
+    }
+
+    @Test
+    fun sellingPotionUpdatesGoldInventoryAndLog() {
+        val viewModel = GameViewModel()
+        val playerGold = viewModel.player.value.gold
+        viewModel.onEvent(GameEvent.SellItem(GameItems.healPotion))
+        val playerInventory = viewModel.player.value.inventory.items
+        val inventoryHealPotionAmount = playerInventory.first { it.name == GameItems.healPotion.name }.amount
+        val lastLog = viewModel.log.value.last()
+        assertEquals(playerGold + 5, viewModel.player.value.gold)
+        assertTrue(lastLog.contains("Du verkaufst ${GameItems.healPotion} für den Preis von 5 Gold"))
+        assertEquals(1, inventoryHealPotionAmount)
+    }
+
+    @Test
     fun stackFullPotion() {
         val viewModel = GameViewModel()
 

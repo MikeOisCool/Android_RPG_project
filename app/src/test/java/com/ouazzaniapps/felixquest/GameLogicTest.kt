@@ -10,11 +10,11 @@ import com.ouazzaniapps.felixquest.item.isPotionStackFull
 import com.ouazzaniapps.felixquest.item.isUniqueItemAlreadyInInventory
 import com.ouazzaniapps.felixquest.item.isWeaponOrArmor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Test
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class GameLogicTest {
 
@@ -186,6 +186,16 @@ class GameLogicTest {
 
         assertEquals(player, sellArmor.player)
         assertEquals(EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED, sellArmor.status)
+    }
+
+    @Test
+    fun cannotSellItemMissingFromInventory() {
+        val player = testPlayer(
+            inventory = Inventory(items = emptyList())
+        )
+        val sellArmor = handleEvent(player, GameEvent.SellItem(GameItems.simpleArmor))
+        assertEquals(player, sellArmor.player)
+        assertEquals(EventStatus.ITEM_NOT_IN_INVENTORY, sellArmor.status)
     }
 
     @Test
