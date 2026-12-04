@@ -453,6 +453,39 @@ class GameLogicTest {
         assertNull(eventResult.status)
     }
 
+    @Test
+    fun cannotHealAlreadyFullHp() {
+        val player = testPlayer(
+            hp = 100,
+            gold = 0
+        )
+        val eventResult = handleEvent(player, GameEvent.Heal(amount = 50))
+        assertEquals(player, eventResult.player)
+        assertEquals(EventStatus.ALREADY_FULL_HP, eventResult.status)
+    }
+
+    @Test
+    fun cannotHealNoGold() {
+        val player = testPlayer(
+            hp = 80,
+            gold = 0
+        )
+        val eventResult = handleEvent(player, GameEvent.Heal(amount = 50))
+        assertEquals(player, eventResult.player)
+        assertEquals(EventStatus.NOT_ENOUGH_GOLD, eventResult.status)
+    }
+
+    @Test
+    fun canHealWithGold() {
+        val player = testPlayer(
+            hp = 80,
+            gold = 100
+        )
+        val eventResult = handleEvent(player, GameEvent.Heal(amount = 50))
+        assertEquals(100, eventResult.player.hp)
+        assertEquals(50, eventResult.player.gold)
+        assertNull(eventResult.status)
+    }
     private fun testPlayer(
         hp: Int = 100,
         maxHp: Int = 100,

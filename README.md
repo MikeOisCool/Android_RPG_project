@@ -45,6 +45,8 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 - 2026-12-04: Fluchtversuche liefern bei zu wenig Gold den Status EventStatus.NOT_ENOUGH_GOLD. Das GameViewModel erzeugt die passende Fluchtmeldung anhand des Status. Tests fuer erfolgreiche und erfolglose Flucht im GameLogic und GameViewModel ergaenzt.
 
+- 2026-12-04: Die GameLogic meldet bei Heilung volle HP mit ALREADY_FULL_HP und zu wenig Gold mit NOT_ENOUGH_GOLD. Das GameViewModel wertet diese Status aus und protokolliert die Heilung nur bei erfolgreicher Anwendung. Unit-Tests fuer volle HP, zu wenig Gold und begrenzte Heilung ergaenzt.
+
 - 2026-12-02: Unbenutztes RemoveInventoryItem-Event samt GameLogic- und ViewModel-Verarbeitung sowie den zwei dazugehoerigen Tests entfernt; Waffen und Ruestungen werden ueber den Shop verkauft.
 
 

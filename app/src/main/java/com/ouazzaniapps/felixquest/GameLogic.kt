@@ -83,7 +83,8 @@ fun handleEvent(
 
 private fun handleHeal(player: Player, event: GameEvent.Heal): EventResult {
 
-    if (player.gold < event.amount) return EventResult(player = player)
+    if (player.hp >= player.maxHp) return EventResult(player = player, status = EventStatus.ALREADY_FULL_HP)
+    if (player.gold < event.amount) return EventResult(player = player, status = EventStatus.NOT_ENOUGH_GOLD)
 
     val newHp = (player.hp + event.amount).coerceAtMost(player.maxHp)
 

@@ -265,27 +265,33 @@ class GameViewModel : ViewModel() {
 
         healingJob = viewModelScope.launch {
             try {
-                addLog("💚 Heilung startet...")
-                delay(1000)
-
                 val oldHp = _player.value.hp
 
-                if (oldHp >= _player.value.maxHp) {
-                    addLog("💚 Bereits volle HP!")
-                    return@launch
+                val result = applyEvent(event)
+
+                when (result.status) {
+                    EventStatus.ALREADY_FULL_HP -> {
+                        addLog("💚 HP ist bereits voll!")
+                        return@launch
+                    }
+                    EventStatus.NOT_ENOUGH_GOLD -> {
+                        addLog("💰 Nicht genug Gold zum Heilen!")
+                        return@launch
+                    }
+                    null -> {
+
+                        addLog("💚 Heilung startet...")
+                        delay(1000)
+                        val newHp = result.player.hp
+                        val healedAmount = newHp - oldHp
+
+                        addLog("💚 +$healedAmount HP geheilt")
+                        addLog("💁 ${_player.value.name} hat jetzt $newHp/${result.player.maxHp} HP")
+                    }
+                    else -> {
+                        addLog("❤️ Heilung fehlgeschlagen")
+                    }
                 }
-                if (_player.value.gold < event.amount) {
-                    addLog("💰 Nicht genug Gold zum Heilen!")
-                    return@launch
-                }
-
-                applyEvent(event)
-
-                val newHp = _player.value.hp
-                val healedAmount = newHp - oldHp
-
-                addLog("💚 +$healedAmount HP geheilt")
-                addLog("💁 ${_player.value.name} hat jetzt $newHp/${_player.value.maxHp} HP")
 
             } finally {
                 healingInProgress = false
