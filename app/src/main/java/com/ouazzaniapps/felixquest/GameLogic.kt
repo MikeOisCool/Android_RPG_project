@@ -174,7 +174,7 @@ private fun handleSellItem(player: Player, event: GameEvent.SellItem): EventResu
         EventResult(player = player, status = EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED)
     } else {
         val newItems = player.inventory.items.map { item ->
-            if (item.name == event.item.name) {
+            if (item.name == itemToSell.name) {
                 item.copy(amount = item.amount - 1)
             } else {
                 item
@@ -184,7 +184,7 @@ private fun handleSellItem(player: Player, event: GameEvent.SellItem): EventResu
             player.copy(
                 inventory = player.inventory.copy(
                     items = newItems
-                ), gold = player.gold + sellPrice(event.item, player.level)
+                ), gold = player.gold + sellPrice(itemToSell, player.level)
             )
         )
     }
@@ -199,7 +199,7 @@ private fun handleFlee(player: Player): EventResult {
             )
         )
     } else {
-        EventResult(player = player)
+        EventResult(player = player, status = EventStatus.NOT_ENOUGH_GOLD)
     }
 }
 

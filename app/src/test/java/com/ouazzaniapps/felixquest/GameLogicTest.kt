@@ -40,13 +40,14 @@ class GameLogicTest {
         )
         var updatedPlayer = player
         repeat(12) {
-            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
+            updatedPlayer =
+                handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
         }
         val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(1, potion.amount)
         assertEquals(0, updatedPlayer.gold)
-        assertEquals( EventStatus.NOT_ENOUGH_GOLD,result.status)
+        assertEquals(EventStatus.NOT_ENOUGH_GOLD, result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -59,13 +60,14 @@ class GameLogicTest {
         )
         var updatedPlayer = player
         for (x in 1..12) {
-            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
+            updatedPlayer =
+                handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
         }
         val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(10, potion.amount)
         assertEquals(110, result.player.gold)
-        assertEquals( EventStatus.FULL_POTION_STACK,result.status)
+        assertEquals(EventStatus.FULL_POTION_STACK, result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -96,6 +98,19 @@ class GameLogicTest {
     }
 
     @Test
+    fun sellPotionRemovesPotionFromInventory() {
+        val player = testPlayer(
+            inventory = Inventory(items = listOf(GameItems.healPotion.copy(amount = 1))),
+            gold = 200
+        )
+        val eventResult = handleEvent(player, GameEvent.SellItem(GameItems.healPotion))
+
+        assertEquals(emptyList<Item>(), eventResult.player.inventory.items)
+        assertEquals(205, eventResult.player.gold)
+        assertNull(eventResult.status)
+    }
+
+    @Test
     fun buyWithoutGoldDoesNothing() {
         val player = testPlayer(
             inventory = Inventory(items = listOf(GameItems.healPotion)),
@@ -103,13 +118,14 @@ class GameLogicTest {
         )
         var updatedPlayer = player
         repeat(12) {
-            updatedPlayer = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
+            updatedPlayer =
+                handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion)).player
         }
         val result = handleEvent(updatedPlayer, GameEvent.BuyItem(GameItems.healPotion))
         val potion = updatedPlayer.inventory.items.single()
         assertEquals(1, potion.amount)
         assertEquals(0, updatedPlayer.gold)
-        assertEquals( EventStatus.NOT_ENOUGH_GOLD,result.status)
+        assertEquals(EventStatus.NOT_ENOUGH_GOLD, result.status)
         assertEquals(updatedPlayer, result.player)
 
     }
@@ -390,14 +406,15 @@ class GameLogicTest {
     }
 
     @Test
-    fun canFleeWithNotEnoughGold() {
+    fun cannotFleeWithNotEnoughGold() {
         val player = testPlayer(
             gold = 0
         )
-        val goldVorher = player.gold
+
         val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertTrue(eventResult.player.gold == goldVorher)
+        assertEquals(EventStatus.NOT_ENOUGH_GOLD, eventResult.status)
+        assertEquals(player, eventResult.player)
     }
 
     @Test
@@ -405,11 +422,10 @@ class GameLogicTest {
         val player = testPlayer(
             gold = 100
         )
-        val goldVorher = player.gold
         val eventResult = handleEvent(player, GameEvent.Flee)
 
-        assertTrue(eventResult.player.gold < goldVorher)
         assertEquals(80, eventResult.player.gold)
+        assertNull(eventResult.status)
     }
 
     @Test
@@ -421,6 +437,7 @@ class GameLogicTest {
         val eventResult = handleEvent(player, GameEvent.Flee)
 
         assertEquals(60, eventResult.player.gold)
+        assertNull(eventResult.status)
     }
 
     @Test
@@ -433,6 +450,7 @@ class GameLogicTest {
         val eventResult = handleEvent(player, GameEvent.Flee)
 
         assertEquals(0, eventResult.player.gold)
+        assertNull(eventResult.status)
     }
 
     private fun testPlayer(

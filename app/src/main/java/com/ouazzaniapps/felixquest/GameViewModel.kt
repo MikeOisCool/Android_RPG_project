@@ -172,9 +172,9 @@ class GameViewModel : ViewModel() {
 
             is GameEvent.Flee -> {
 
-                val goldVorher = _player.value.gold
-                applyEvent(event)
-                if (_player.value.gold == goldVorher) {
+                val result = applyEvent(event)
+
+                if (result.status == EventStatus.NOT_ENOUGH_GOLD) {
                     addLog("\uD83D\uDCB8 Nicht genug Gold zum Fliehen!")
                 } else {
                     addLog("${_player.value.name} rennt davon, vor dem Kampf!")
@@ -301,13 +301,16 @@ class GameViewModel : ViewModel() {
             EventStatus.ITEM_NOT_IN_INVENTORY -> {
                 addLog("❌ ${event.item.name} ist nicht im Inventar")
             }
+
             EventStatus.WEAPON_CANNOT_BE_SOLD_IS_EQUIPPED, EventStatus.ARMOR_CANNOT_BE_SOLD_IS_EQUIPPED -> {
                 addLog(equippedItemSellBlockedLog(event.item))
             }
+
             null -> {
                 val sellPrice = result.player.gold - playerGold
                 addLog(sellItemLog(event.item, sellPrice))
             }
+
             else -> {
                 addLog("Verkauf fehlgeschlagen")
             }
@@ -326,16 +329,20 @@ class GameViewModel : ViewModel() {
             EventStatus.FULL_POTION_STACK -> {
                 addLog("🎒 ${event.item.name} ist schon voll")
             }
+
             EventStatus.ALREADY_IN_INVENTORY -> {
                 addLog("🎒 ${event.item.name} ist schon im Inventar")
             }
+
             EventStatus.NOT_ENOUGH_GOLD -> {
                 addLog("💰 Nicht genug Gold für ${event.item.name}!")
             }
+
             null -> {
-                val price =  playerGold - result.player.gold
+                val price = playerGold - result.player.gold
                 addLog(buyItemLog(event.item, price))
             }
+
             else -> {
                 addLog("Kauf fehlgeschlagen")
             }

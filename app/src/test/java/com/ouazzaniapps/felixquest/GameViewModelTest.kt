@@ -63,7 +63,8 @@ class GameViewModelTest {
         val playerGold = viewModel.player.value.gold
         viewModel.onEvent(GameEvent.SellItem(GameItems.healPotion))
         val playerInventory = viewModel.player.value.inventory.items
-        val inventoryHealPotionAmount = playerInventory.first { it.name == GameItems.healPotion.name }.amount
+        val inventoryHealPotionAmount =
+            playerInventory.first { it.name == GameItems.healPotion.name }.amount
         val lastLog = viewModel.log.value.last()
         assertEquals(playerGold + 5, viewModel.player.value.gold)
         assertTrue(lastLog.contains("Du verkaufst ${GameItems.healPotion} für den Preis von 5 Gold"))
@@ -150,6 +151,26 @@ class GameViewModelTest {
 
         assertTrue(viewModel.quests.value.first { it.targetEnemyName == "Goblin" }.isStarted)
         assertFalse(viewModel.quests.value.first { it.targetEnemyName == "Stier" }.isStarted)
+    }
+
+    @Test
+    fun cannotFleeWithNotEnoughGold() {
+        val viewModel = GameViewModel()
+
+        repeat(3) {
+            viewModel.onEvent(GameEvent.Flee)
+        }
+        val lastLog = viewModel.log.value.last()
+        assertEquals("\uD83D\uDCB8 Nicht genug Gold zum Fliehen!", lastLog)
+    }
+
+    @Test
+    fun canFleeWithEnoughGold() {
+        val viewModel = GameViewModel()
+        viewModel.onEvent(GameEvent.Flee)
+
+        val allLog = viewModel.log.value
+        assertTrue(allLog.any { it.contains("rennt davon, vor dem Kampf!")})
     }
 }
 
