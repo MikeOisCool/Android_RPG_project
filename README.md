@@ -41,6 +41,8 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
+- 2026-12-05: Der gemeinsame HP-Balken animiert Aenderungen des HP-Anteils weich ueber 350 ms; die bestehenden Farbschwellen bleiben erhalten.
+
 - 2026-12-03: EventResult-Status auf EventStatus-Enum umgestellt; Kauf- und Verkaufsstatus typisiert. Die GameLogic verhindert den Verkauf ausgeruesteter oder nicht vorhandener Items. Das GameViewModel protokolliert Kauf- und Verkaufspreise anhand der tatsaechlichen Gold-Differenz. Tests fuer Kauf-/Verkaufslogs und Verkaufsblockaden ergaenzt.
 
 - 2026-12-04: Fluchtversuche liefern bei zu wenig Gold den Status EventStatus.NOT_ENOUGH_GOLD. Das GameViewModel erzeugt die passende Fluchtmeldung anhand des Status. Tests fuer erfolgreiche und erfolglose Flucht im GameLogic und GameViewModel ergaenzt.
