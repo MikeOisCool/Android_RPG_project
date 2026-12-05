@@ -11,5 +11,11 @@ data class Enemy(
     val attack: Int,
     val defense: Int,
     val goldReward: Int,
-    val xpReward: Int
-)
+    val xpReward: Int,
+    val dodgeChance: Int = 15,
+    val critChance: Int = 15,
+    val wutCritChance: Int = critChance
+) {
+    val currentCritChance: Int
+        get() = if (hp <= maxHp / 2) wutCritChance else critChance
+}

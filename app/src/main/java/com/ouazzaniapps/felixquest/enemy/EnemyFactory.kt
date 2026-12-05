@@ -70,7 +70,9 @@ object EnemyFactory {
                     attack = 70,
                     defense = 20,
                     goldReward = 280,
-                    xpReward = 280
+                    xpReward = 280,
+                    critChance = 30,
+                    wutCritChance = 45
                 )
             )
         }
@@ -100,7 +102,8 @@ object EnemyFactory {
                     attack = 7,
                     defense = 2,
                     goldReward = 25,
-                    xpReward = 30
+                    xpReward = 30,
+                    dodgeChance = 30
                 )
             )
 

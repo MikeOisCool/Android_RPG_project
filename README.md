@@ -41,6 +41,9 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
+- 2026-12-05: Gegner erhalten eigene Krit- und Ausweichchancen, die in beiden Spielformaten angezeigt werden. Der Troll hat 30 Prozent Kritchance und steigert sie bei halben oder weniger HP auf 45 Prozent; der Geist hat 30 Prozent Ausweichchance.
+
+
 - 2026-12-05: 25 einzeln erzeugte Felix-Grafiken fuer die Kombinationen aus fuenf Ruestungen und fuenf Schwertern ergaenzt. Alle blicken nach rechts und sind auf transparenten 2048x2048-PNG-Leinwaenden mit einheitlicher Figurenhoehe und Grundlinie ausgerichtet. Die Basisgrafik Felix-Pixel-Art wurde an dasselbe Format angepasst.
 
 

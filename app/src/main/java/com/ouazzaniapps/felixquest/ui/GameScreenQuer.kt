@@ -368,6 +368,8 @@ fun EnemyStatsBlockQuer(
     StatQuer(label = "Level:", value = "${enemy.level}")
     StatQuer(label = "ATK:", value = "${enemy.attack}")
     StatQuer(label = "DEF:", value = "${enemy.defense}")
+    StatQuer(label = "Crit:", value = "${enemy.currentCritChance} %")
+    StatQuer(label = "Dodge:", value = "${enemy.dodgeChance} %")
 }
 
 @Composable

@@ -306,6 +306,8 @@ fun EnemyStatsBlockHoch(
     Text("Level: ${enemy.level}")
     StatRow(label = "ATK:", value = "${enemy.attack}")
     StatRow(label = "DEF:", value = "${enemy.defense}")
+    StatRow(label = "Crit Chance:", value = "${enemy.currentCritChance} %")
+    StatRow(label = "Dodge Chance:", value = "${enemy.dodgeChance} %")
 
     Text("HP: ${enemy.hp}")
 

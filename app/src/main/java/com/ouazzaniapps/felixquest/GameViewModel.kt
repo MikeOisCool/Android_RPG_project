@@ -36,8 +36,6 @@ class GameViewModel : ViewModel() {
     val log: StateFlow<List<String>> = _log
     val player: StateFlow<Player> = _player
     private val playerDodgeChance = 10
-    private val enemyDodgeChance = 15
-    private val enemyCritChance = 15 // 15 Prozent Wahrscheinlichkeit
     private val playerCritMultiplier = 4
     private val enemyCritMultiplier = 2
     private val playerCritChance = 20 /* 20 Prozent Wahrscheinlichkeit */
@@ -274,10 +272,12 @@ class GameViewModel : ViewModel() {
                         addLog("💚 HP ist bereits voll!")
                         return@launch
                     }
+
                     EventStatus.NOT_ENOUGH_GOLD -> {
                         addLog("💰 Nicht genug Gold zum Heilen!")
                         return@launch
                     }
+
                     null -> {
 
                         addLog("💚 Heilung startet...")
@@ -288,6 +288,7 @@ class GameViewModel : ViewModel() {
                         addLog("💚 +$healedAmount HP geheilt")
                         addLog("💁 ${_player.value.name} hat jetzt $newHp/${result.player.maxHp} HP")
                     }
+
                     else -> {
                         addLog("❤️ Heilung fehlgeschlagen")
                     }
@@ -403,7 +404,7 @@ class GameViewModel : ViewModel() {
             unavoidableAttacksRemaining = (player.unavoidableAttacksRemaining - 1).coerceAtLeast(0)
         )
 
-        val enemyDodged = !unavoidableAttack && chance(enemyDodgeChance)
+        val enemyDodged = !unavoidableAttack && chance(_enemy.value.dodgeChance)
 
         if (enemyDodged) {
             addLog(
@@ -482,7 +483,7 @@ class GameViewModel : ViewModel() {
 
         val attackEnemyDamageResult = calculateDamage(
             attackDamage = updatedEnemy.attack,
-            critChance = if (critProtected) 0 else enemyCritChance,
+            critChance = if (critProtected) 0 else updatedEnemy.currentCritChance,
             critMultiplier = enemyCritMultiplier
         )
 
