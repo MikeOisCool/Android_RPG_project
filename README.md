@@ -19,8 +19,9 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 - Codex soll Code nur nach einer ausdruecklichen Aenderungsaufforderung selbst aendern. Eine Feststellung wie 'das kann weg' ist keine Bitte, die Aenderung selbst vorzunehmen.
 - Codex darf Code lesen, erklaeren, Hints geben, Alternativen zeigen und Aenderungen pruefen.
 - Die README liegt bei Codex und soll aktuell gehalten werden, besonders mit Datum, wenn wichtige Aenderungen gemacht wurden.
-- Wenn der Nutzer `git` schreibt, bedeutet das normalerweise: Aenderungen pruefen, sagen ob sie zusammenpassen, README bei Bedarf aktualisieren und dem Nutzer die drei Git-Zeilen geben.
-- Der Nutzer fuehrt Git selbst aus. Codex soll normalerweise nicht selbst committen oder pushen, ausser der Nutzer bittet ausdruecklich darum.
+- Wenn Michael `commit` schreibt, soll Codex Aenderungen und README pruefen, die README bei Bedarf aktualisieren und danach genau drei Git-Befehle als kopierbaren Block geben: `git add ...`, `git commit -m "..."` und `git push`.
+- Michael fuehrt diese drei Befehle selbst aus. `commit` allein ist keine Erlaubnis fuer Codex, Commit oder Push selbst auszufuehren. Codex darf das nur, wenn Michael ausdruecklich sagt, dass Codex selbst committen oder pushen soll.
+- Wenn Michael allgemein `git` schreibt, soll Codex den Git-Stand pruefen und je nach Wunsch passende Befehle vorschlagen; bei `commit` gelten immer die drei Befehle inklusive Push.
 - Wenn ein neues Thema begonnen wird, soll Codex sich zuerst in die relevanten Dateien vollstaendig einlesen und erst danach Hints, Bewertungen oder naechste Schritte geben.
 - Bei jedem Commit-Wunsch soll Codex pruefen, ob die README oder der Aenderungsverlauf angepasst werden muss. Wenn ein relevanter Eintrag fehlt, soll Codex die README vor den Git-Zeilen angleichen.
 - Bei jedem Commit-Wunsch soll Codex nach einer README-Anpassung den eingefuegten oder geaenderten README-Text sichtbar anzeigen, bevor die Git-Zeilen genannt werden.
@@ -40,6 +41,13 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 - In neuen Chats zuerst diese Arbeitsregeln lesen.
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
+
+- 2026-12-06: Die Bildauswahl fuer Questwaffen ignoriert roemische Stufenendungen, sodass alle Stufen dieselbe passende Figurengrafik verwenden. Das Drachenbild wurde leicht nach links versetzt und auf 512x512 Pixel vereinheitlicht.
+
+- 2026-12-05: Acht einzelne Gegnergrafiken fuer Goblin, Geist, Skelett, Wolf, Ork, Troll, Stier und Drache erstellt und in `Bilder/Monster` sowie als 512x512-Ressourcen in `drawable-nodpi` abgelegt. Der fruehere Ausschluss von Hexen ist aufgehoben: Eine selbst gestaltete Hexe ist als Nachtgegner geplant und soll sich klar von Felix unterscheiden.
+
+- 2026-12-05: Die 25 Ausruestungsvarianten und die Basisgrafik als 512x512-PNG-Ressourcen in `app/src/main/res/drawable-nodpi` eingebunden. Die Originale in `Bilder` bleiben erhalten.
+
 
 - 2026-12-05: Gegner erhalten eigene Krit- und Ausweichchancen, die in beiden Spielformaten angezeigt werden. Der Troll hat 30 Prozent Kritchance und steigert sie bei halben oder weniger HP auf 45 Prozent; der Geist hat 30 Prozent Ausweichchance.
 
@@ -151,7 +159,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 ## Aktuelle Features
 
 - Drei lokale Speicherplaetze mit Laden, Ueberschreibabfrage und Anzeige von Name, Level, Siegen und Speicherdatum; gespeichert werden Spieler samt Inventar und Ausruestung, Gegner, Quests, Kampflog und Tageszeit.
-- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen zusaetzlich Geister und Skelette erscheinen. Hexen sind bewusst nicht enthalten, da ihr Aussehen dem Helden zu aehnlich ist.
+- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen Geister und Skelette erscheinen. Eine selbst gestaltete Hexe ist als weiterer Nachtgegner geplant und soll sich optisch klar von Felix unterscheiden.
 - Vier Zaubertraenke mit jeweils fuenf Angriffen Wirkung; aktive Wirkungen werden mit dem Player gespeichert.
 - Siege werden pro besiegtem Gegner gezaehlt und mit dem Spielstand gespeichert.
 - Linke Wolke/linker Stern oeffnet Quests, rechte Wolke/rechter Stern das Inventar; Sonne und Mond dienen zum Fliehen.

@@ -35,6 +35,7 @@ import com.ouazzaniapps.felixquest.GameEvent
 import com.ouazzaniapps.felixquest.GameViewModel
 import com.ouazzaniapps.felixquest.Player
 import com.ouazzaniapps.felixquest.enemy.Enemy
+import com.ouazzaniapps.felixquest.item.Inventory
 import com.ouazzaniapps.felixquest.item.ItemNamen
 
 @Composable
@@ -173,10 +174,11 @@ fun GameScreenHoch(
                 cloudCenterOffsetX = 30,
                 cloudCenterOffsetY = 140
             ),
+            player = player,
             playerName = player.name,
             playerHp = player.hp,
             playerMaxHp = player.maxHp,
-            enemyName = enemy.name,
+            enemy = enemy,
             enemyHp = enemy.hp,
             enemyMaxHp = enemy.maxHp,
             playerAttacks = playerAttacks,
@@ -406,10 +408,26 @@ fun BattleScenePreview() {
         layoutScene = BattleSceneLayout(
             enemyOnGroundOffsetY = 17, playerOnGroundOffsetY = 17
         ),
+        player = Player(
+            name = "Felix",
+            inventory = Inventory(items = emptyList()),
+            hp = 80,
+            gold = 0,
+            isDead = false
+        ),
         playerName = "Felix",
         playerHp = 80,
         playerMaxHp = 100,
-        enemyName = "Wolf",
+        enemy = Enemy(
+            name = "Wolf",
+            hp = 20,
+            maxHp = 30,
+            level = 1,
+            attack = 8,
+            defense = 3,
+            goldReward = 35,
+            xpReward = 35
+        ),
         enemyHp = 20,
         enemyMaxHp = 30
     )

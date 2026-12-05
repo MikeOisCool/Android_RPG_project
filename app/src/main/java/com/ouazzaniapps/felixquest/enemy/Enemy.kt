@@ -12,6 +12,7 @@ data class Enemy(
     val defense: Int,
     val goldReward: Int,
     val xpReward: Int,
+    val shadowWidth: Int = 45,
     val dodgeChance: Int = 15,
     val critChance: Int = 15,
     val wutCritChance: Int = critChance

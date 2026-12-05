@@ -103,13 +103,17 @@ fun AppNavigation() {
                             launchSingleTop = true
                         }
                     },
-                    onBack = { navController.popBackStack() }
+                    onBack = { if (navController.currentDestination?.route == "saved_games_screen") {
+                        navController.popBackStack("start_screen", inclusive = false)
+                    } }
                 )
             } else {
                 Column {
                     Text("Spielstände werden geladen …")
                     TextButton(
-                        onClick = { navController.popBackStack() }
+                        onClick = { if (navController.currentDestination?.route == "saved_games_screen") {
+                            navController.popBackStack("start_screen", inclusive = false)
+                        } }
                     ) {
                         Text("Zurück")
                     }
@@ -186,13 +190,17 @@ fun AppNavigation() {
                             selectedSlot = slot
                         }
                     },
-                    onBack = { navController.popBackStack() }
+                    onBack = { if (navController.currentDestination?.route == "save_game_screen") {
+                        navController.popBackStack("game_screen", inclusive = false)
+                    } }
                 )
             } else {
                 Column {
                     Text(saveError ?: "Speicherplätze werden geladen …")
                     TextButton(
-                        onClick = { navController.popBackStack() }
+                        onClick = { if (navController.currentDestination?.route == "save_game_screen") {
+                            navController.popBackStack("game_screen", inclusive = false)
+                        } }
                     ) {
                         Text("Zurück")
                     }
@@ -269,7 +277,10 @@ fun AppNavigation() {
             InventoryScreen(
                 viewModel = viewModel,
                 onBackToGame = {
-                    navController.popBackStack()
+                    // Inventar
+                    if (navController.currentDestination?.route == "inventory_screen") {
+                        navController.popBackStack("game_screen", inclusive = false)
+                    }
                 }
             )
         }
@@ -277,7 +288,10 @@ fun AppNavigation() {
             ShopScreen(
                 viewModel = viewModel,
                 onBackToGame = {
-                    navController.popBackStack()
+                    // Shop
+                    if (navController.currentDestination?.route == "shop_screen") {
+                        navController.popBackStack("game_screen", inclusive = false)
+                    }
                 }
             )
         }
@@ -286,7 +300,10 @@ fun AppNavigation() {
             QuestScreen(
                 quests = quests,
                 onBackToGame = {
-                    navController.popBackStack()
+                    // Quest
+                    if (navController.currentDestination?.route == "quest_screen") {
+                        navController.popBackStack("game_screen", inclusive = false)
+                    }
                 },
                 onStartQuest = { quest ->
                     viewModel.onEvent(GameEvent.StartQuest(quest))

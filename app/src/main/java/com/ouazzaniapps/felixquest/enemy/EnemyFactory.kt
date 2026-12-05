@@ -16,7 +16,8 @@ object EnemyFactory {
                 attack = 5,
                 defense = 2,
                 goldReward = 20,
-                xpReward = 25
+                xpReward = 25,
+                shadowWidth = 60
             ),
             Enemy(
                 "Wolf",
@@ -26,11 +27,12 @@ object EnemyFactory {
                 attack = 8,
                 defense = 3,
                 goldReward = 30,
-                xpReward = 35
+                xpReward = 35,
+                shadowWidth = 120
             )
         )
 
-        if (playerLevel >= 4) {
+        if (playerLevel >= 5) {
             possibleEnemies.add(
                 Enemy(
                     "Stier",
@@ -40,7 +42,8 @@ object EnemyFactory {
                     attack = 50,
                     defense = 15,
                     goldReward = 200,
-                    xpReward = 200
+                    xpReward = 200,
+                    shadowWidth = 120
                 )
             )
         }
@@ -55,7 +58,8 @@ object EnemyFactory {
                     attack = 12,
                     defense = 4,
                     goldReward = 50,
-                    xpReward = 60
+                    xpReward = 60,
+                    shadowWidth = 80
                 )
             )
         }
@@ -72,7 +76,8 @@ object EnemyFactory {
                     goldReward = 280,
                     xpReward = 280,
                     critChance = 30,
-                    wutCritChance = 45
+                    wutCritChance = 45,
+                    shadowWidth = 80
                 )
             )
         }
@@ -87,7 +92,10 @@ object EnemyFactory {
                     attack = 150,
                     defense = 50,
                     goldReward = 350,
-                    xpReward = 350
+                    xpReward = 350,
+                    dodgeChance = 50,
+                    shadowWidth = 120
+
                 )
             )
         }
@@ -116,7 +124,8 @@ object EnemyFactory {
                     attack = 8,
                     defense = 3,
                     goldReward = 30,
-                    xpReward = 35
+                    xpReward = 35,
+                    shadowWidth = 70
                 )
             )
         }

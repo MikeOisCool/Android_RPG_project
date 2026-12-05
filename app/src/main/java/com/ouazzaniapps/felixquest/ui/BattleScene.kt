@@ -1,5 +1,6 @@
 package com.ouazzaniapps.felixquest.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
@@ -7,6 +8,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -29,6 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -37,6 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.ouazzaniapps.felixquest.DayPhase
+import com.ouazzaniapps.felixquest.Player
+import com.ouazzaniapps.felixquest.R
+import com.ouazzaniapps.felixquest.enemy.Enemy
+import com.ouazzaniapps.felixquest.item.Inventory
+import com.ouazzaniapps.felixquest.item.ItemNamen
+
 
 data class BattleSceneLayout(
     val hpHeaderBackgroundOffsetY: Int = 10,
@@ -65,10 +76,11 @@ fun BattleScene(
     layoutScene: BattleSceneLayout = BattleSceneLayout(),
     layoutSky: BattleSkyLayout = BattleSkyLayout(),
     dayPhase: DayPhase = DayPhase.DAY,
+    player: Player,
     playerName: String,
     playerHp: Int,
     playerMaxHp: Int,
-    enemyName: String,
+    enemy: Enemy,
     enemyHp: Int,
     enemyMaxHp: Int,
     rightBattleText: String? = null,
@@ -139,7 +151,7 @@ fun BattleScene(
                 playerName = playerName,
                 playerHp = playerHp,
                 playerMaxHp = playerMaxHp,
-                enemyName = enemyName,
+                enemyName = enemy.name,
                 enemyHp = enemyHp,
                 enemyMaxHp = enemyMaxHp
             )
@@ -157,7 +169,8 @@ fun BattleScene(
                 BattleGround()
 
                 BattleFighters(
-                    enemyName = enemyName,
+                    enemy = enemy,
+                    player = player,
                     playerAttacks = playerAttacks,
                     enemyAttacks = enemyAttacks,
                     rightBattleText = rightBattleText,
@@ -243,7 +256,7 @@ fun BoxScope.BattleSkyDecorations(
         modifier = Modifier
             .align(Alignment.Center)
             .offset(x = sunOffsetX.dp, y = sunOffsetY.dp)
-            .zIndex(if (dayPhase == DayPhase.NIGHT) 1f else 0f)
+            .zIndex(2f)
             .clickable { onSunClick() },
         fontSize = sunSize.sp
     )
@@ -254,6 +267,7 @@ fun BoxScope.BattleSkyDecorations(
         modifier = Modifier
             .align(Alignment.TopStart)
             .offset(x = cloudStartOffsetX.dp, y = cloudStartOffsetY.dp)
+            .zIndex(2f)
             .clickable { onQuestClick() },
         fontSize = cloudStartSize.sp
     )
@@ -263,7 +277,8 @@ fun BoxScope.BattleSkyDecorations(
         text = if (dayPhase == DayPhase.NIGHT) "⭐" else "☁️",
         modifier = Modifier
             .align(Alignment.TopCenter)
-            .offset(x = cloudCenterOffsetX.dp, y = cloudCenterOffsetY.dp),
+            .offset(x = cloudCenterOffsetX.dp, y = cloudCenterOffsetY.dp)
+            .zIndex(if (dayPhase == DayPhase.NIGHT) 0f else 3f),
         fontSize = cloudCenterSize.sp
     )
 
@@ -273,6 +288,7 @@ fun BoxScope.BattleSkyDecorations(
         modifier = Modifier
             .align(Alignment.TopEnd)
             .offset(x = (-cloudStartOffsetX + 10).dp, y = (cloudStartOffsetY + 10).dp)
+            .zIndex(2f)
             .clickable { onInventoryClick() },
         fontSize = cloudStartSize.sp
     )
@@ -327,7 +343,8 @@ fun BoxScope.BattleHpHeader(
 
 @Composable
 fun BoxScope.BattleFighters(
-    enemyName: String,
+    enemy: Enemy,
+    player: Player,
     playerAttacks: Boolean = false,
     enemyAttacks: Boolean = false,
     rightBattleText: String?,
@@ -358,7 +375,7 @@ fun BoxScope.BattleFighters(
     )
 
     val enemyShadowWidth by animateDpAsState(
-        targetValue = if (enemyAttacks || enemyWasHit) 45.dp else 55.dp,
+        targetValue = if (enemyAttacks || enemyWasHit) enemy.shadowWidth.dp else enemy.shadowWidth.dp + 10.dp,
         label = "enemyShadowWidth"
     )
 
@@ -397,24 +414,26 @@ fun BoxScope.BattleFighters(
     Box(
         modifier = Modifier
             .align(Alignment.CenterStart)
-            .offset(x = playerOffsetX)
+            .offset(x = playerOffsetX + 20.dp)
             .offset(y = (playerOnGroundOffsetY + 35).dp)
             .width(playerShadowWidth)
             .height(10.dp)
             .clip(RoundedCornerShape(percent = 50))
             .background(Color.Black.copy(alpha = 0.25f))
     )
-    Text(
-        text = "🧙",
+    Image(
+        painter = painterResource(playerImageRes(player)),
+        contentDescription = "Felix",
         modifier = Modifier
             .align(Alignment.CenterStart)
-            .offset(x = playerOffsetX + playerHitOffsetX)
-            .offset(y = playerOnGroundOffsetY.dp + idlePlayerOffsetY.dp)
+            .offset(x = playerOffsetX + playerHitOffsetX-40.dp)
+            .offset(y = playerOnGroundOffsetY.dp + idlePlayerOffsetY.dp - 30.dp)
+            .size(200.dp)
             .graphicsLayer {
                 scaleX = if (playerAttacks) 1.2f else 1f
                 scaleY = if (playerAttacks) 1.2f else 1f
             },
-        fontSize = 60.sp
+        contentScale = ContentScale.Fit
     )
 
     //Schatten Gegner
@@ -429,12 +448,14 @@ fun BoxScope.BattleFighters(
             .background(Color.Black.copy(alpha = 0.25f))
     )
 
-    Text(
-        text = enemyIcon(enemyName),
+    Image(
+        painter = painterResource(enemyImageRes(enemy.name)),
+        contentDescription = enemy.name,
         modifier = Modifier
             .align(Alignment.CenterEnd)
-            .offset(x = enemyOffsetX + enemyHitOffsetX)
-            .offset(y = enemyOnGroundOffsetY.dp + idleEnemyOffsetY.dp + enemyVisualOffsetY)
+            .offset(x = enemyOffsetX + enemyHitOffsetX+110.dp)
+            .offset(y = enemyOnGroundOffsetY.dp + idleEnemyOffsetY.dp + enemyVisualOffsetY-30.dp)
+            .size(300.dp)
             .graphicsLayer {
                 scaleX = if (enemyAttacks) 1.2f else 1f
                 scaleY = if (enemyAttacks) 1.2f else 1f
@@ -444,8 +465,7 @@ fun BoxScope.BattleFighters(
                 indication = null
             ) {
                 onEnemyClick()
-            },
-        fontSize = 60.sp
+            }
     )
 }
 
@@ -488,6 +508,7 @@ fun BoxScope.BattleFeedbackText(
         modifier = Modifier
             .align(alignment)
             .offset(y = offsetY)
+            .zIndex(3f)
             .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         color = if (battleText.contains("KRIT") || battleText.contains("Tod")) Color.Red else Color.White,
@@ -497,19 +518,85 @@ fun BoxScope.BattleFeedbackText(
 
 }
 
-fun enemyIcon(enemyName: String): String {
-    return when (enemyName) {
-        "Goblin" -> "👾"
-        "Geist" -> "👻"
-        "Skelett" -> "💀"
-        "Wolf" -> "🐺"
-        "Ork" -> "👹"
-        "Troll" -> "\uD83E\uDDCC"
-        "Stier" -> "🐂"
-        "Drache" -> "🐲"
-        else -> "👾"
+@DrawableRes
+fun playerImageRes(player: Player): Int {
+    val weaponName = player.equippedWeapon?.name
+        ?.replace(Regex("""\s+[IVXLCDM]+$"""), "")
+
+    return when (player.equippedArmor?.name to weaponName) {
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_dr_ds
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.EISENSCHWERT -> R.drawable.felix_dr_es
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_dr_gs
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.HOLZSCHWERT -> R.drawable.felix_dr_hs
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.SILBERSCHWERT -> R.drawable.felix_dr_ss
+
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_er_ds
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.EISENSCHWERT -> R.drawable.felix_er_es
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_er_gs
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.HOLZSCHWERT -> R.drawable.felix_er_hs
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.SILBERSCHWERT -> R.drawable.felix_er_ss
+
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_gr_ds
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.EISENSCHWERT -> R.drawable.felix_gr_es
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_gr_gs
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.HOLZSCHWERT -> R.drawable.felix_gr_hs
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.SILBERSCHWERT -> R.drawable.felix_gr_ss
+
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_ir_ds
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.EISENSCHWERT -> R.drawable.felix_ir_es
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_ir_gs
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.HOLZSCHWERT -> R.drawable.felix_ir_hs
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.SILBERSCHWERT -> R.drawable.felix_ir_ss
+
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_sr_ds
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.EISENSCHWERT -> R.drawable.felix_sr_es
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_sr_gs
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.HOLZSCHWERT -> R.drawable.felix_sr_hs
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.SILBERSCHWERT -> R.drawable.felix_sr_ss
+
+        null to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_none_goblin_sword
+        null to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_none_wolf_slayer
+        null to ItemNamen.STIER_SCHWERT -> R.drawable.felix_none_bull_breaker
+
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_dr_goblin_sword
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_dr_wolf_slayer
+        ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_dr_bull_breaker
+
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_er_goblin_sword
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_er_wolf_slayer
+        ItemNamen.EINFACHE_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_er_bull_breaker
+
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_gr_goblin_sword
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_gr_wolf_slayer
+        ItemNamen.GOLD_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_gr_bull_breaker
+
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_ir_goblin_sword
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_ir_wolf_slayer
+        ItemNamen.EISEN_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_ir_bull_breaker
+
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_sr_goblin_sword
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_sr_wolf_slayer
+        ItemNamen.SILBER_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_sr_bull_breaker
+
+        else -> R.drawable.felix_pixel_art
     }
 }
+
+@DrawableRes
+fun enemyImageRes(enemyName: String): Int =
+    when (enemyName) {
+        "Goblin" -> R.drawable.enemy_goblin
+        "Geist" -> R.drawable.enemy_geist
+        "Skelett" -> R.drawable.enemy_skelett
+        "Wolf" -> R.drawable.enemy_wolf
+        "Ork" -> R.drawable.enemy_ork
+        "Troll" -> R.drawable.enemy_troll
+        "Stier" -> R.drawable.enemy_stier
+        "Drache" -> R.drawable.enemy_drache
+        "Hexe" -> R.drawable.enemy_hexe
+        else -> R.drawable.enemy_goblin
+    }
+
 
 @Preview(
     name = "Battle Scene", showBackground = true
@@ -522,10 +609,26 @@ fun BattleScenePreview1() {
             playerOnGroundOffsetY = 17
         ),
         layoutSky = BattleSkyLayout(),
+        player = Player(
+            name = "Felix",
+            inventory = Inventory(items = emptyList()),
+            hp = 80,
+            gold = 0,
+            isDead = false
+        ),
         playerName = "Felix",
         playerHp = 80,
         playerMaxHp = 100,
-        enemyName = "Wolf",
+        enemy = Enemy(
+            name = "Wolf",
+            hp = 20,
+            maxHp = 30,
+            level = 1,
+            attack = 8,
+            defense = 3,
+            goldReward = 35,
+            xpReward = 35
+        ),
         enemyHp = 20,
         enemyMaxHp = 30
     )

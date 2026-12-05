@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +39,7 @@ import com.ouazzaniapps.felixquest.GameViewModel
 import com.ouazzaniapps.felixquest.Player
 import com.ouazzaniapps.felixquest.enemy.Enemy
 import com.ouazzaniapps.felixquest.item.ItemNamen
-
+import com.ouazzaniapps.felixquest.item.Inventory
 
 @Composable
 fun GameScreenQuer(
@@ -175,10 +174,11 @@ fun GameScreenQuer(
                     cloudStartSize = 40,
                     cloudCenterSize = 47
                 ),
+                player = player,
                 playerName = player.name,
                 playerHp = player.hp,
                 playerMaxHp = player.maxHp,
-                enemyName = enemy.name,
+                enemy = enemy,
                 enemyHp = enemy.hp,
                 enemyMaxHp = enemy.maxHp,
                 playerAttacks = playerAttacks,
@@ -628,10 +628,26 @@ fun BattleSceneQuerPreview() {
             enemyOnGroundOffsetY = 17,
             playerOnGroundOffsetY = 17
         ),
+        player = Player(
+            name = "Felix",
+            inventory = Inventory(items = emptyList()),
+            hp = 80,
+            gold = 0,
+            isDead = false
+        ),
         playerName = "Felix",
         playerHp = 80,
         playerMaxHp = 100,
-        enemyName = "Wolf",
+        enemy = Enemy(
+            name = "Wolf",
+            hp = 20,
+            maxHp = 30,
+            level = 1,
+            attack = 8,
+            defense = 3,
+            goldReward = 35,
+            xpReward = 35
+        ),
         enemyHp = 20,
         enemyMaxHp = 30
     )
