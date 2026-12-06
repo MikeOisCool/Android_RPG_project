@@ -42,6 +42,8 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
+- 2026-12-06: Fuenf transparente Felix-Grafiken ohne Ruestung mit Holz-, Eisen-, Silber-, Gold- und Diamantschwert als 512x512-Ressourcen ergaenzt und in playerImageRes eingebunden.
+
 - 2026-12-06: Die Bildauswahl fuer Questwaffen ignoriert roemische Stufenendungen, sodass alle Stufen dieselbe passende Figurengrafik verwenden. Das Drachenbild wurde leicht nach links versetzt und auf 512x512 Pixel vereinheitlicht.
 
 - 2026-12-05: Acht einzelne Gegnergrafiken fuer Goblin, Geist, Skelett, Wolf, Ork, Troll, Stier und Drache erstellt und in `Bilder/Monster` sowie als 512x512-Ressourcen in `drawable-nodpi` abgelegt. Der fruehere Ausschluss von Hexen ist aufgehoben: Eine selbst gestaltete Hexe ist als Nachtgegner geplant und soll sich klar von Felix unterscheiden.

@@ -557,7 +557,11 @@ fun playerImageRes(player: Player): Int {
         null to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_none_goblin_sword
         null to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_none_wolf_slayer
         null to ItemNamen.STIER_SCHWERT -> R.drawable.felix_none_bull_breaker
-
+        null to ItemNamen.HOLZSCHWERT -> R.drawable.felix_none_hs
+        null to ItemNamen.EISENSCHWERT -> R.drawable.felix_none_es
+        null to ItemNamen.SILBERSCHWERT -> R.drawable.felix_none_ss
+        null to ItemNamen.GOLDENESSCHWERT -> R.drawable.felix_none_gs
+        null to ItemNamen.DIAMANTENSCHWERT -> R.drawable.felix_none_ds
         ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.GOBLIN_SCHWERT -> R.drawable.felix_dr_goblin_sword
         ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.WOLF_SCHWERT -> R.drawable.felix_dr_wolf_slayer
         ItemNamen.DIAMANTEN_RÜSTUNG to ItemNamen.STIER_SCHWERT -> R.drawable.felix_dr_bull_breaker
