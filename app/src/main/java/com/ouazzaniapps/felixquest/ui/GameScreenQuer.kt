@@ -107,7 +107,7 @@ fun GameScreenQuer(
             .fillMaxWidth()
             .verticalScroll(scrollState)
     ) {
-        Text("Spieler-Animation: $playerAttacks | Gegner-Animation: $enemyAttacks | Angriff läuft: $attackInProgress")
+        //Text("Spieler-Animation: $playerAttacks | Gegner-Animation: $enemyAttacks | Angriff läuft: $attackInProgress")
         LandscapeMainPanel(
             debugMode = debugMode,
             player = player,

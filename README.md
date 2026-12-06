@@ -42,11 +42,14 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 
 ## Aenderungsverlauf, neueste Eintraege zuerst
 
+- 2026-12-06: App-Version auf 1.9 (VersionCode 9) angehoben; Hexe ab Spielerlevel 3 als Gegner ergaenzt und Animations-Debugtexte in Hoch- und Querformat auskommentiert. Felix-Bildauswahl fuer ungeruestete Schwerter und Ruestungen ohne Schwert erweitert; Hexenbild verkleinert/versetzt und Skelettbild um 5 Pixel nach oben verschoben.
+
 - 2026-12-06: Fuenf transparente Felix-Grafiken ohne Ruestung mit Holz-, Eisen-, Silber-, Gold- und Diamantschwert als 512x512-Ressourcen ergaenzt und in playerImageRes eingebunden.
+- 2026-12-06: Fuenf Felix-Grafiken mit Zauberstab fuer die Ruestungsvarianten ohne ausgeruestetes Schwert hinzugefuegt; playerImageRes zeigt die jeweils angelegte Ruestung auch ohne Waffe.
 
 - 2026-12-06: Die Bildauswahl fuer Questwaffen ignoriert roemische Stufenendungen, sodass alle Stufen dieselbe passende Figurengrafik verwenden. Das Drachenbild wurde leicht nach links versetzt und auf 512x512 Pixel vereinheitlicht.
 
-- 2026-12-05: Acht einzelne Gegnergrafiken fuer Goblin, Geist, Skelett, Wolf, Ork, Troll, Stier und Drache erstellt und in `Bilder/Monster` sowie als 512x512-Ressourcen in `drawable-nodpi` abgelegt. Der fruehere Ausschluss von Hexen ist aufgehoben: Eine selbst gestaltete Hexe ist als Nachtgegner geplant und soll sich klar von Felix unterscheiden.
+- 2026-12-05: Acht einzelne Gegnergrafiken fuer Goblin, Geist, Skelett, Wolf, Ork, Troll, Stier und Drache erstellt und in `Bilder/Monster` sowie als 512x512-Ressourcen in `drawable-nodpi` abgelegt.
 
 - 2026-12-05: Die 25 Ausruestungsvarianten und die Basisgrafik als 512x512-PNG-Ressourcen in `app/src/main/res/drawable-nodpi` eingebunden. Die Originale in `Bilder` bleiben erhalten.
 
@@ -161,7 +164,7 @@ Projektpfad: `C:\Users\acer\AndroidStudioProjects\FelixQuest`
 ## Aktuelle Features
 
 - Drei lokale Speicherplaetze mit Laden, Ueberschreibabfrage und Anzeige von Name, Level, Siegen und Speicherdatum; gespeichert werden Spieler samt Inventar und Ausruestung, Gegner, Quests, Kampflog und Tageszeit.
-- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen Geister und Skelette erscheinen. Eine selbst gestaltete Hexe ist als weiterer Nachtgegner geplant und soll sich optisch klar von Felix unterscheiden.
+- Tag-Nacht-Zyklus ueber 120 Sekunden mit Mond und Sternen; nachts koennen Geister und Skelette erscheinen. Die Hexe kann ab Spielerlevel 3 als Gegner auftreten.
 - Vier Zaubertraenke mit jeweils fuenf Angriffen Wirkung; aktive Wirkungen werden mit dem Player gespeichert.
 - Siege werden pro besiegtem Gegner gezaehlt und mit dem Spielstand gespeichert.
 - Linke Wolke/linker Stern oeffnet Quests, rechte Wolke/rechter Stern das Inventar; Sonne und Mond dienen zum Fliehen.

@@ -116,7 +116,7 @@ fun GameScreenHoch(
             modifier = Modifier.fillMaxWidth()
         ) {
             GameLog(log = log, listState = listState, modifier = Modifier.height(110.dp))
-            Text("Spieler-Animation: $playerAttacks | Gegner-Animation: $enemyAttacks | Angriff läuft: $attackInProgress")
+            //Text("Spieler-Animation: $playerAttacks | Gegner-Animation: $enemyAttacks | Angriff läuft: $attackInProgress")
 
             PlayerStatsBlock(player = player)
 

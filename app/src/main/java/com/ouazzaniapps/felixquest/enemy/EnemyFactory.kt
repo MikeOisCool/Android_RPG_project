@@ -64,6 +64,22 @@ object EnemyFactory {
             )
         }
 
+        if (playerLevel >= 3) {
+            possibleEnemies.add(
+                Enemy(
+                    "Hexe",
+                    hp = 100,
+                    maxHp = 100,
+                    level = 3,
+                    attack = 20,
+                    defense = 8,
+                    goldReward = 50,
+                    xpReward = 60,
+                    shadowWidth = 80
+                )
+            )
+        }
+
         if (playerLevel >= 8) {
             possibleEnemies.add(
                 Enemy(
